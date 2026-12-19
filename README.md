@@ -1,41 +1,41 @@
-# RedactZoom — حزمة موقع ثابت
+# RedactZoom — Static Website Package
 
-محرر لحجب المعلومات الحساسة من تسجيلات الشاشة. المعالجة في المتصفح، بدون حسابات أو Backend.
+A video editor for redacting sensitive information from screen recordings. Processing runs in the browser, without user accounts or a backend.
 
-## تشغيل محلي
+## Run Locally
 
-من هذا المجلد شغّل `python -m http.server 8765 --bind 127.0.0.1` ثم افتح `http://localhost:8765/` في Chrome أو Edge حديث. فتح `app.html` عبر `file://` غير مدعوم بسبب Workers والوحدات البرمجية.
+From this folder, run `python -m http.server 8765 --bind 127.0.0.1`, then open `http://localhost:8765/` in a recent version of Chrome or Edge. Opening `app.html` through `file://` is unsupported because the application uses workers and JavaScript modules.
 
-## الاستخدام
+## Usage
 
-1. افتح المحرر وارفع MP4 أو WebM مدعومًا من المتصفح (حتى 750 MiB و60 دقيقة؛ الحدود ليست ضمانًا للأداء على كل جهاز).
-2. من Rules اختر English أو Arabic أو اللغتين وفاصل الفحص. النصوص العربية تحتاج قواعد مناسبة لما تريد اكتشافه؛ القواعد الافتراضية تستهدف مفاتيح وتوكنز وإيميلات وعناوين IP.
-3. شغّل Scan Secrets وراجع مناطق الحجب والتوقيت. أضف مناطق يدويًا عند الحاجة.
-4. صدّر الفيديو. الأسود الصلب هو الإعداد الافتراضي في نافذة التصدير. المعاينة تظل قابلة لاختيار Blur وPixelate.
-5. التصدير بالصوت يستخدم معالجة الإطارات محليًا عبر WebCodecs عندما تتوفر. يوجد مسار تسجيل بديل يعمل بالوقت الفعلي ويحتاج إبقاء التبويب ظاهرًا. تظهر رسالة صريحة إذا خرجت نسخة بلا صوت.
+1. Open the editor and upload a browser-supported MP4 or WebM file, up to 750 MiB and 60 minutes. These limits do not guarantee performance on every device.
+2. In Rules, choose English, Arabic, or both languages, and select a scan interval. Detecting specific Arabic text requires suitable rules; the default rules target API keys, tokens, email addresses, and IP addresses.
+3. Run Scan Secrets and review the redaction regions and their timing. Add manual redactions as needed.
+4. Export the video. Solid Black is enabled by default in the export dialog. Blur and Pixelate remain available in the editor preview.
+5. Exporting with audio uses local frame processing through WebCodecs when available. A recording fallback runs in real time and requires the tab to remain visible. An explicit message appears if the export contains no audio.
 
-## الحفظ
+## Saving Projects
 
-الحفظ التلقائي يحتفظ بالتعديلات في المتصفح. بعد إعادة التحميل اختر نفس ملف الفيديو لاستعادة المشروع. المطابقة تعتمد على الاسم والحجم والمدة، وليست تحققًا من محتوى الملف. اختيار فيديو مختلف يبدأ مشروعًا جديدًا. زر Save project ينزّل JSON للتعديلات، وزر Open project يفتحه مع إعادة اختيار الفيديو الأصلي. لا تُحفظ بايتات الفيديو تلقائيًا.
+Autosave keeps your edits in the browser. After reloading, select the same video file to restore the project. Matching uses the file name, size, and duration; it does not verify the file's contents. Selecting a different video starts a new project. Save project downloads your edits as a JSON file. Open project loads that file, after which you may need to select the original video again. The video itself is not saved automatically.
 
-## النشر
+## Deployment
 
-- Netlify: ارفع المجلد كاملًا إلى Netlify Drop، دون أمر Build.
-- Cloudflare Pages: أنشئ مشروع Direct Upload وارفع ملفات الموقع مع مجلد vendor كاملًا.
-- Vercel: استورد الملفات، اختر Other، لا يوجد Build Command، ومجلد الإخراج هو جذر المشروع.
-- HTTPS يأتي مع عنوان الاستضافة؛ اربط دومينك لاحقًا من إعدادات المزود.
-- ملفات `_headers` و`vercel.json` تهيئ سياسات أمان التحميل. لا تحتاج إلى API keys أو قاعدة بيانات.
-- مكتبات OCR والتصدير ونماذج العربية والإنجليزية موجودة داخل `vendor`. لا يحتاج التطبيق إلى CDN خارجي وقت التشغيل. ليس تطبيق Offline كاملًا؛ لا يوجد Service Worker.
-- لا يوجد بريد تواصل مُختلق. أضف وسيلة تواصلك الفعلية وسياسة الاستضافة الخاصة بك قبل الترويج العام. هذه الحزمة لا تنشئ حساب استضافة أو تسجل دومينًا أو تنشر الموقع تلقائيًا.
+- Netlify: Upload the entire folder to Netlify Drop. No build command is required.
+- Cloudflare Pages: Create a Direct Upload project and upload the website files, including the complete `vendor` folder.
+- Vercel: Import the files, select Other, leave the Build Command empty, and use the project root as the output directory.
+- HTTPS is included with the hosting provider's address. Connect your own domain later through the provider's settings.
+- `_headers` and `vercel.json` configure security policies for resource loading. No API keys or database are required.
+- The OCR and export libraries, along with the Arabic and English language models, are included in `vendor`. The application does not require an external CDN at runtime. It is not a fully offline application; no service worker is included.
+- No placeholder contact email is provided. Add your actual contact details and the relevant hosting privacy information before promoting the site publicly. This package does not create a hosting account, register a domain, or publish the site automatically.
 
-## حدود الإصدار
+## Release Limitations
 
-- التصدير 1280×720 و30 FPS. الفيديو بالصوت يستخدم WebM ومعالجة الإطارات عبر WebCodecs؛ MediaRecorder/captureStream مسار بديل. التصدير الصامت يستخدم MP4 عند توفر الدعم، أو WebM كبديل.
-- الفحص يأخذ عينات وقد يفوّت نصوصًا أو أسرارًا سريعة الظهور. لا يغني عن المراجعة اليدوية. Blur وPixelate ليستا الخيار الموصى به للأسرار.
-- المتصفح المستهدف Chrome/Edge على سطح المكتب. لا تدّعي هذه الحزمة اختبار Safari أو Firefox أو الهواتف؛ الوظائف تختلف بينها.
-- التسجيل يحتاج إذن مشاركة الشاشة وHTTPS أو localhost. الصوت يعتمد على مصدر المشاركة والمتصفح.
-- لا تتضمن النسخة حسابات أو دفعًا أو تخزينًا سحابيًا أو أدوات تتبع.
+- Exports use 1280 × 720 resolution at 30 FPS. Video with audio uses WebM and frame processing through WebCodecs, with MediaRecorder/captureStream as a fallback. Silent exports use MP4 when supported, or WebM as a fallback.
+- Scanning samples frames and may miss text or secrets that appear briefly. It does not replace manual review. Blur and Pixelate are not recommended for sensitive secrets.
+- The target browsers are desktop Chrome and Edge. This package does not claim testing on Safari, Firefox, or mobile browsers; functionality varies between them.
+- Screen recording requires screen-sharing permission and HTTPS or localhost. Audio availability depends on the shared source and browser.
+- This release does not include accounts, payments, cloud storage, or tracking tools.
 
-## الصيانة
+## Maintenance
 
-`app.js` هو كود المحرر الموزع. سكربت `tools/prepare-release.py` يستعمل Python فقط لجلب نسخ مكتبات محددة وإعداد النسخة الأولية. بعد إنشائها، عدّل `app.js` مباشرة. `vendor/manifest.json` يسجل المصادر والأحجام وبصمات الملفات. ملفات الرخص بجانب المكتبات؛ راجع `THIRD_PARTY.md`.
+`app.js` contains the distributed editor code. `tools/prepare-release.py` uses Python to download pinned library versions and prepare the initial build. After that build exists, edit `app.js` directly. `vendor/manifest.json` records dependency sources, file sizes, and checksums. License files are stored alongside the libraries; see `THIRD_PARTY.md`.
