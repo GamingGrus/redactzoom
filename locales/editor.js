@@ -30,6 +30,8 @@ Callout||标注|Anotación|Annotation|Anmerkung|Выноска|Açıklama
 Auto Zoom||自动缩放|Zoom automático|Zoom automatique|Automatischer Zoom|Автоприближение|Otomatik yakınlaştırma
 Undo|تراجع|撤销|Deshacer|Annuler|Rückgängig|Отменить|Geri al
 Redo|إعادة|重做|Rehacer|Rétablir|Wiederholen|Повторить|Yinele
+Clear All|مسح الكل|全部清除|Borrar todo|Tout effacer|Alles löschen|Очистить всё|Tümünü temizle
+Clear all redaction areas?|مسح كل مناطق الإخفاء؟|清除所有遮挡区域？|¿Borrar todas las áreas ocultas?|Effacer toutes les zones masquées ?|Alle Abdeckungsbereiche löschen?|Очистить все области скрытия?|Tüm gizleme alanları temizlensin mi?
 Toggle audio||切换声音|Activar o silenciar audio|Activer ou couper le son|Ton ein-/ausschalten|Включить или выключить звук|Sesi aç/kapat
 Beginning||开头|Inicio|Début|Anfang|Начало|Başlangıç
 Play / Pause|تشغيل / إيقاف|播放 / 暂停|Reproducir / Pausar|Lecture / Pause|Wiedergabe / Pause|Воспроизвести / Пауза|Oynat / Duraklat

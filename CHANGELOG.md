@@ -15,6 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Support 4K export.
 - Add installable PWA support with offline use.
 
+## [0.1.3] - 2026-12-21
+
+### Added
+
+- Added a translated Clear All control with confirmation to remove redaction areas; Undo restores cleared areas.
+
 ## [0.1.2] - 2026-12-20
 
 ### Added
