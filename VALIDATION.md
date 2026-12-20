@@ -48,8 +48,15 @@ Tests used a local HTTP server with the production Content-Security-Policy. Gene
 - Rechecked language persistence, keyboard menu navigation, RTL, unsupported stored values and blocked localStorage. No uncaught browser errors or off-origin requests occurred in the passing audit runs.
 - JavaScript, Python and JSON syntax checks passed. The source development ZIP was kept unchanged (SHA-256: `5B18CA67FB47ABD317584C4342200052027FDEA1144747DEDE5ECC866A8ED7AD`).
 
+## Production verification
+
+- After pushing `f2df731`, the live site at `https://redactzoom.gaminggrus.workers.dev` served all five public pages with HTTP 200. Their response bodies and `app.js` matched the committed files after normalizing line endings.
+- The new `rule-worker.js` returned HTTP 200. The editor showed seven demo masks, eight interface languages, the Before/After control and the new export settings.
+- Production returned the updated CSP, COOP, COEP and CORP headers. The browser check recorded no uncaught JavaScript errors or off-origin requests.
+- GitHub's public API confirmed that `main` points to the pushed revision. No manual deployment or DNS change was needed for the update to appear.
+
 ## Limits
 
 - Safari, Firefox, mobile browsers, a full 60-minute video, and real screen-sharing permission dialogs were not validated by this automated run.
 - Headless checks do not prove every codec/device combination. Use current desktop Chrome or Edge; manually review every exported video. Realtime recording may be unavailable on a browser build without MediaRecorder and will show an unsupported-export message.
-- The live site responded successfully on the five public pages during the pre-push read-only check, but still served the previous editor. Local verification alone does not establish that the latest revision is deployed. No DNS change was performed.
+- Browser exports were validated locally with production headers; the live-site check verified deployed file contents, headers and editor startup. It did not repeat every export case against the public host.
