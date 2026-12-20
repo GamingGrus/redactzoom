@@ -59,6 +59,19 @@ const canvas=(w=W,h=H)=>Object.assign(document.createElement('canvas'),{width:w,
  let decodedExportSample=null;let ar=false,demo=true,duration=10,t=1.2,playing=false,speed=1,mode='select',tab=0,items=[],sel=null,uid=0,historyBack=[],future=[],drag=null,fit=1,floorZoom=1,thumb='',filename='',srcURL='',busy=false,job=null,interval=1,ocrLang='eng',toastTimer,rec=null,lastTick=0,muted=false,audioAvailable=false,booting=true;
 const L=(en,arab)=>ar?arab:en, fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${(Math.floor((n%60)*10+.0001)/10).toFixed(1).padStart(4,'0')}`, notify=(s,ms=3900)=>{clearTimeout(toastTimer);$('toast').textContent=s;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,ms)},get=()=>items.find(o=>o.id===sel),add=o=>{o.id=++uid;items.push(o);return o},active=(o,n)=>o.a<=n&&o.b>n, now=()=>Math.min(t,duration-.00001);
 let style={bg:'mesh',color:'#273757',pad:0,radius:10,shadow:true,water:false,spring:18,effect:'blur',intensity:14};
+const PREFERENCES_KEY='redactzoom-preferences-v1';
+function persistPreferences(){
+ try{localStorage.setItem(PREFERENCES_KEY,JSON.stringify({version:1,effect:style.effect,intensity:style.intensity,ocrLang}))}catch{}
+}
+function restorePreferences(){
+ try{
+  const p=JSON.parse(localStorage.getItem(PREFERENCES_KEY)||'null');
+  if(!p||p.version!==1)return;
+  if(['black','blur','pixel'].includes(p.effect))style.effect=p.effect;
+  if(typeof p.intensity==='number'&&Number.isFinite(p.intensity)&&p.intensity>=6&&p.intensity<=40)style.intensity=p.intensity;
+  if(['eng','ara','eng+ara'].includes(p.ocrLang))ocrLang=p.ocrLang;
+ }catch{}
+}
 const defs=[['OpenAI API Key',/sk-[a-zA-Z0-9_-]{20,}/],['Google API Key',/AIza[0-9A-Za-z_-]{20,}/],['Groq API Key',/gsk_[0-9A-Za-z]{20,}/],['GitHub Token',/gh[pousr]_[0-9A-Za-z]{20,}/],['AWS Access Key',/AKIA[0-9A-Z]{16}/],['Stripe Key',/[sp]k_live_[0-9a-zA-Z]{16,}/],['Environment Secret',/(?:API_KEY|SECRET(?:_ACCESS_KEY)?|TOKEN|PASSWORD)\s*=\s*['"]?[^\s'"]{8,}/],['JWT Token',/eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/],['Email Address',/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/],['IPv4 Address',/\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/]];
 let rules=defs.map(([name,r],k)=>({name,re:r.source,on:true,k}));
 const rows=[['OPENAI_API_KEY','sk-proj-DEMO9876FAKEKEY1234567890',0,2.7,0],['GOOGLE_API_KEY','AIzaSyDEMOFakeKeyAbCdEf1234567890',.6,3.8,1],['GROQ_API_KEY','gsk_DemoFakeGroqKey9876543210',2.7,5.4,0],['GITHUB_TOKEN','ghp_DemoFakeGitHubToken1234567890',3.8,7,1],['AWS_ACCESS_KEY','AKIADEMO9876543210AB',5.4,8,0],['ADMIN_EMAIL','dev.example@company.com',7,10,1],['SERVER_IP','192.168.100.42',8,10,0]].map(([key,val,a,b,line])=>({key,val,a,b,line,x:344,y:214+line*37}));
@@ -71,7 +84,7 @@ function indexScan(){let rs=compiled(),c=art.getContext('2d');c.font='22px "JetB
  function persistProject(){if(booting||pendingProject)return;try{localStorage.setItem(PROJECT_KEY,JSON.stringify(projectData()))}catch{}}
  function recoverProject(){try{let d=validateProject(JSON.parse(localStorage.getItem(PROJECT_KEY)||'null'));if(!d)return false;if(!d.demo){pendingProject=d;notify(L('Saved project found. Upload the same video to restore edits.','يوجد مشروع محفوظ. ارفع نفس الفيديو لاستعادة التعديلات.'),10000);return false}applyProject(d);return true}catch{return false}}
  function save(){historyBack.push(snapshot());if(historyBack.length>70)historyBack.shift();future=[];historyButtons()}
-function restore(from,to){if(!from.length)return;to.push(snapshot());({items,style,sel}=JSON.parse(from.pop()));refresh()}
+ function restore(from,to){if(!from.length)return;to.push(snapshot());({items,style,sel}=JSON.parse(from.pop()));persistPreferences();refresh()}
 function historyButtons(){if($('undo')){$('undo').disabled=!historyBack.length;$('redo').disabled=!future.length}}
 function chrome(){document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';document.body.dataset.drop=L('Drop your video to edit','أفلت الفيديو للتحرير');$('bar').innerHTML=`<a href="index.html" aria-label="RedactZoom home"><h1><svg viewBox="0 0 36 36" fill="none"><path d="M13 3H7Q3 3 3 7v6m20-10h6q4 0 4 4v6M3 23v6q0 4 4 4h6m10 0h6q4 0 4-4v-6" stroke="#4b92ff" stroke-width="3.5" stroke-linecap="round"/><path d="M10 10h17l-11 12h10v5H9v-5l11-8H10Z" fill="#438bff"/></svg>RedactZoom</h1></a><div class="privacy">${I('shield')}<div>${L('0 Bytes Uploaded','٠ بايت مرفوع')}<span>${L('Local Processing','معالجة محلية')}</span></div></div><div class="spacer"></div>${btn('saveProject','download',L('Save project','حفظ المشروع'),'outline')}${btn('openProject','folder',L('Open project','فتح مشروع'),'outline')}${btn('upload','upload',L('Upload Video','رفع فيديو'),'outline')}${btn('record','record',rec?L('Stop Recording','إيقاف التسجيل'):L('Record Screen','تسجيل الشاشة'),'outline rec')}${btn('demo','film',L('Load Demo','تحميل المثال'),'outline')}<div class="sep"></div>${btn('scan','scan',L('Scan Secrets','فحص الأسرار'),'primary')}<button class="lang" id="lang" title="English / العربية">${I('globe')}${ar?'AR':'EN'}${I('down')}</button>${btn('export','download',L('Export Video','تصدير الفيديو'),'white')}`;
 $('saveProject').onclick=saveProjectFile;$('openProject').onclick=()=>$('projectPick').click();$('lang').onclick=()=>{ar=!ar;chrome()};$('upload').onclick=()=>$('pick').click();$('record').onclick=record;$('demo').onclick=loadDemo;$('scan').onclick=scan;$('export').onclick=exportDialog;
@@ -87,13 +100,13 @@ function brand(k){let color=['#3cddb5','#62a7ff','#ff814e','#e1e5ef','#ffae42','
 const toggle=(id,on)=>`<input type="checkbox" class="switch" id="${id}" ${on?'checked':''}>`,bool=(k,name,val)=>`<label class="field">${name}${toggle(k,val)}</label>`,field=(k,name,v,min,max,step=1,type='range')=>`<label class="field">${name} <input id="${k}" type="${type}" value="${v}" min="${min}" max="${max}" step="${step}"></label>`,choose=(k,name,v,opts)=>`<label class="field">${name}<select id="${k}">${Object.entries(opts).map(([a,b])=>`<option value="${a}" ${v==a?'selected':''}>${b}</option>`).join('')}</select></label>`;
  function panel(){let p=$('panel'),o=get(),effects={blur:L('Heavy Blur','تمويه قوي'),pixel:L('Pixelate','بكسلة'),black:L('Solid Black','أسود صلب')};$('tabs').innerHTML=[['shield',L('Secrets','الأسرار')],['rules',L('Rules','القواعد')],['style',L('Style','النمط')],['item',L('Item','العنصر')]].map(([ic,n],i)=>btn('tab'+i,ic,n,tab===i?'active':'')).join('');for(let i=0;i<4;i++){let el=$('tab'+i);el.setAttribute('role','tab');el.setAttribute('aria-selected',String(tab===i));el.setAttribute('aria-controls','panel');el.onclick=()=>{tab=i;p.scrollTop=0;panel()}}
  if(tab===0){let list=items.filter(d=>d.kind==='s').sort((a,b)=>a.a-b.a);p.innerHTML=`<div class="spread"><div class="row"><h2>${L('Secrets Found','الأسرار المكتشفة')}</h2><span class="count">${list.length}</span></div><label class="row">${L('Blur All','حجب الكل')}${toggle('all',list.length&&list.every(o=>o.on))}</label></div><div class="source">${I('database')}${demo?L('Demo Text Index','فهرس النص التجريبي'):'Tesseract OCR'}</div>`+(list.length?list.map(d=>`<div class="card ${d.id===sel?'chosen':''}" data-id="${d.id}">${brand(d.k)}<div class="spacer" style="min-width:0"><strong>${esc(d.name)}</strong><small>${I('clock')}${fmt(d.a)} <span>·</span><span class="confidence">${d.auto?d.conf+'%':L('Manual','يدوي')}</span></small></div>${btn('jump'+d.id,'jump','','icon',L('Jump to','انتقال'))}<input aria-label="${esc(d.name)}" type="checkbox" ${d.on?'checked':''}></div>`).join(''):`<div class="empty">${I('scan')}<h3>${L('No detections yet','لا توجد نتائج')}</h3><p>${L('Scan this video or draw a redaction manually.','افحص الفيديو أو أضف حجباً يدوياً.')}</p>${btn('start','scan',L('Scan Secrets','فحص الأسرار'),'primary')}</div>`);if($('start'))$('start').onclick=scan;$('all').onchange=e=>{save();list.forEach(d=>d.on=e.target.checked);refresh()};for(let card of p.querySelectorAll('.card')){let d=list.find(x=>x.id==card.dataset.id);card.onclick=e=>{if(e.target.tagName==='INPUT')return;sel=d.id;if(!e.target.closest('button'))tab=3;seek(d.a+.01);refresh()};card.querySelector('input').onchange=e=>{save();d.on=e.target.checked;refresh()}}}
-  if(tab===1){p.innerHTML=`<div class="spread"><h2>${L('Custom Rules','قواعد مخصصة')}</h2>${btn('newRule','plus',L('Add rule','إضافة'),'outline')}</div>${choose('interval',L('Scan interval','فاصل الفحص'),interval,{'.25':'0.25 s','.5':'0.5 s',1:'1 s',2:'2 s',5:'5 s'})}${choose('ocrLang',L('OCR language','لغة OCR'),ocrLang,{eng:L('English','الإنجليزية'),ara:L('Arabic','العربية'),'eng+ara':L('English + Arabic','الإنجليزية + العربية')})}<p>${L('Edit regular expressions, then run Scan Secrets.','عدّل التعبيرات النمطية ثم أعد الفحص.')}</p>`+rules.map((r,i)=>`<div class="rule"><div class="spread">${r.k>=10?`<input aria-label="Rule name" type="text" id="name${i}" value="${esc(r.name)}">${btn('rm'+i,'trash','','icon')}`:`<label for="check${i}">${esc(r.name)}</label>`}${toggle('check'+i,r.on)}</div><input id="regex${i}" type="text" dir="ltr" aria-label="Regex" value="${esc(r.re)}"></div>`).join('');$('newRule').onclick=()=>{rules.unshift({k:10,on:true,name:'Custom token',re:'internal_[A-Za-z0-9]{8,}'});panel();$('name0').select();persistProject()};$('interval').onchange=e=>{interval=+e.target.value;persistProject()};$('ocrLang').onchange=e=>{ocrLang=e.target.value;persistProject()};rules.forEach((r,i)=>{$('check'+i).onchange=e=>{r.on=e.target.checked;persistProject()};$('regex'+i).oninput=e=>{r.re=e.target.value;try{new RegExp(r.re);e.target.style.borderColor=''}catch{e.target.style.borderColor='#ef4444'}persistProject()};if(r.k>=10){$('name'+i).oninput=e=>{r.name=e.target.value;persistProject()};$('rm'+i).onclick=()=>{rules.splice(i,1);panel();persistProject()}}})}
+  if(tab===1){p.innerHTML=`<div class="spread"><h2>${L('Custom Rules','قواعد مخصصة')}</h2>${btn('newRule','plus',L('Add rule','إضافة'),'outline')}</div>${choose('interval',L('Scan interval','فاصل الفحص'),interval,{'.25':'0.25 s','.5':'0.5 s',1:'1 s',2:'2 s',5:'5 s'})}${choose('ocrLang',L('OCR language','لغة OCR'),ocrLang,{eng:L('English','الإنجليزية'),ara:L('Arabic','العربية'),'eng+ara':L('English + Arabic','الإنجليزية + العربية')})}<p>${L('Edit regular expressions, then run Scan Secrets.','عدّل التعبيرات النمطية ثم أعد الفحص.')}</p>`+rules.map((r,i)=>`<div class="rule"><div class="spread">${r.k>=10?`<input aria-label="Rule name" type="text" id="name${i}" value="${esc(r.name)}">${btn('rm'+i,'trash','','icon')}`:`<label for="check${i}">${esc(r.name)}</label>`}${toggle('check'+i,r.on)}</div><input id="regex${i}" type="text" dir="ltr" aria-label="Regex" value="${esc(r.re)}"></div>`).join('');$('newRule').onclick=()=>{rules.unshift({k:10,on:true,name:'Custom token',re:'internal_[A-Za-z0-9]{8,}'});panel();$('name0').select();persistProject()};$('interval').onchange=e=>{interval=+e.target.value;persistProject()};$('ocrLang').onchange=e=>{ocrLang=e.target.value;persistPreferences();persistProject()};rules.forEach((r,i)=>{$('check'+i).onchange=e=>{r.on=e.target.checked;persistProject()};$('regex'+i).oninput=e=>{r.re=e.target.value;try{new RegExp(r.re);e.target.style.borderColor=''}catch{e.target.style.borderColor='#ef4444'}persistProject()};if(r.k>=10){$('name'+i).oninput=e=>{r.name=e.target.value;persistProject()};$('rm'+i).onclick=()=>{rules.splice(i,1);panel();persistProject()}}})}
 if(tab===2){p.innerHTML=`<h2>${L('Frame Style','نمط الإطار')}</h2>`+choose('bg',L('Background','الخلفية'),style.bg,{mesh:L('Dark Mesh','شبكة داكنة'),grid:L('Cyber Grid','شبكة رقمية'),slate:L('Slate Gradient','تدرج رمادي'),black:L('Solid Black','أسود'),color:L('Custom color','لون مخصص')})+`<label class="field" ${style.bg==='color'?'':'hidden'}>${L('Custom color','اللون')}<input id="color" type="color" value="${style.color}"></label>`+field('pad',L('Padding','الحشو'),style.pad,0,145)+field('radius',L('Corners','الزوايا'),style.radius,0,80)+bool('shadow',L('Drop shadow','ظل'),style.shadow)+bool('water',L('Watermark','علامة مائية'),style.water)+field('spring',L('Spring speed','سرعة التكبير'),style.spring,7,32)+choose('effect',L('Redaction','الحجب'),style.effect,effects)+field('intensity',L('Intensity','الشدة'),style.intensity,6,40);bind(style,Object.keys(style))}
 if(tab===3){if(!o){p.innerHTML=`<div class="empty">${I('item')}<h2>${L('No item selected','لم يتم تحديد عنصر')}</h2><p>${L('Select a span on the timeline or an overlay in the preview.','حدد عنصراً من المخطط الزمني أو المعاينة.')}</p></div>`;return}p.innerHTML=`<h2>${esc(o.name||L('Callout','تعليق'))}</h2>`+field('a',L('Start (s)','البداية'),+o.a.toFixed(3),0,duration,.01,'number')+field('b',L('End (s)','النهاية'),+o.b.toFixed(3),0,duration,.01,'number')+(o.kind==='z'?field('scale',L('Zoom scale','التكبير'),o.scale,1,3,.1,'number')+field('x',L('Focus X','س'),o.x,0,W)+field('y',L('Focus Y','ص'),o.y,0,H):o.kind==='s'?bool('on',L('Enabled','مفعّل'),o.on)+choose('effect',L('Effect','التأثير'),o.effect,effects)+field('intensity',L('Intensity','الشدة'),o.intensity,6,40):`<textarea id="text" dir="auto" maxlength="120" rows="3">${esc(o.text)}</textarea>`+bool('arrow',L('Arrow','سهم'),o.arrow))+btn('delete','trash',L('Delete item','حذف العنصر'),'outline full danger');bind(o,['a','b','scale','x','y','on','effect','intensity','text','arrow']);$('delete').onclick=remove}
 }
- function bind(obj,keys){for(let k of keys){let el=$(k);if(!el||!$('panel').contains(el))continue;let event=el.type==='number'?'onchange':'oninput';el[event]=()=>{save();let v=el.type==='checkbox'?el.checked:typeof obj[k]==='number'?clamp(+el.value,+el.min,+el.max):el.value;if(k==='a')v=Math.min(v,obj.b-.01);if(k==='b')v=Math.max(v,obj.a+.01);obj[k]=v;if(el.type==='number')el.value=v;if(obj===style){if(k==='bg'){if(!style.pad)style.pad=54;panel()}if(k==='effect'||k==='intensity')for(let d of items)if(d.kind==='s')d[k]=v}timeline();draw();persistProject()}}}
+ function bind(obj,keys){for(let k of keys){let el=$(k);if(!el||!$('panel').contains(el))continue;let event=el.type==='number'?'onchange':'oninput';el[event]=()=>{save();let v=el.type==='checkbox'?el.checked:typeof obj[k]==='number'?clamp(+el.value,+el.min,+el.max):el.value;if(k==='a')v=Math.min(v,obj.b-.01);if(k==='b')v=Math.max(v,obj.a+.01);obj[k]=v;if(el.type==='number')el.value=v;if(obj===style){if(k==='bg'){if(!style.pad)style.pad=54;panel()}if(k==='effect'||k==='intensity'){for(let d of items)if(d.kind==='s')d[k]=v;persistPreferences()}}timeline();draw();persistProject()}}}
 function remove(){if(!get())return;save();items=items.filter(o=>o.id!==sel);sel=null;refresh()}
- function refresh(){historyButtons();panel();timeline();draw();persistProject()}
+  function refresh(){historyButtons();panel();timeline();draw();persistProject();syncJobControls()}
 function timeline(){let rail=$('rail'),wid=$('tracks').clientWidth*floorZoom;rail.style.width=`calc(${floorZoom*100}% - 36px)`;let step=[.1,.2,.5,1,2,5,10,15,30,60,120,300,600,1800,3600].find(n=>duration/n<wid/60)||3600,ticks='';for(let i=0;i<=duration+.00001;i+=step)ticks+=`<div class="tick" style="left:${i/duration*100}%">${step>=1?fmt(i).slice(0,-2):fmt(i)}</div>`;rail.style.setProperty('--tick',step/duration*20+'%');rail.innerHTML=`<div class="rr lane">${ticks}</div><div class="vv lane"><div class="clip" style="background-image:url('${thumb}')"></div></div>`+['z','s','c'].map(kind=>{let arr=items.filter(o=>o.kind===kind).sort((a,b)=>a.a-b.a),ends=[],lanes=arr.map(o=>{let i=ends.findIndex(v=>v<=o.a);if(i<0)i=ends.length;ends[i]=o.b;return i});return `<div class="${kind+kind} lane" style="${ends.length>2?'height:'+ends.length*22+'px':''}">`+arr.map((o,i)=>`<div data-key="${o.id}" title="${esc(o.name||o.text)}" class="pill ${kind} ${o.on===false?'off':''} ${o.id===sel?'chosen':''}" style="left:${100*o.a/duration}%;width:${100*(o.b-o.a)/duration}%;top:calc(${100*lanes[i]/ends.length}% + 2px);height:calc(${100/ends.length}% - 4px)">${I(kind==='s'?'lock':kind==='z'?'zoom':'text')}${esc(kind==='s'?o.name:kind==='z'?o.scale.toFixed(1)+'× '+L('Zoom','تكبير'):o.text)}</div>`).join('')+'</div>'}).join('')+'<div id="head"></div>';clock()}
 function clock(){if(!$('head'))return;$('head').style.left=t/duration*100+'%';$('time').textContent=fmt(t)}
 function size(){let s=$('screen'),w=Math.min(s.clientWidth,s.clientHeight*16/9)*fit;Object.assign($('view').style,{width:w+'px',height:w*9/16+'px',left:Math.max(0,(s.clientWidth-w)/2)+'px',top:Math.max(0,(s.clientHeight-w*9/16)/2)+'px'})}new ResizeObserver(size).observe($('screen'));
@@ -135,20 +148,32 @@ window.onkeydown=e=>{if(busy||$('modal').open||/INPUT|SELECT|TEXTAREA/.test(e.ta
 function reset(){pause();sel=null;items=[];historyBack=[];future=[];tab=0;mode='select';$('view').style.cursor='default';fit=floorZoom=1;size();$('tracks').scrollLeft=0;thumb='';style.pad=0;audioAvailable=false}
 function thumbnails(){let c=canvas(1920,54),m=c.getContext('2d');for(let i=0;i<20;i++){if(demo)scene(i*.5+.1);m.drawImage(raw,i*96,0,96,54);rect(m,i*96,0,1,54,'#10151a')}thumb=c.toDataURL('image/jpeg',.83)}
 function loadDemo(){if(busy||rec)return;pendingProject=null;sourceInfo=null;filename='';reset();demo=true;if(srcURL){video.removeAttribute('src');video.load();URL.revokeObjectURL(srcURL);srcURL=''}duration=10;t=1.2;artwork();try{indexScan().forEach(add)}catch{notify(L('Check your regex rules.','تحقق من القواعد.'))}newZoom(1.7,3.65,731,251,1.6,true);newZoom(4.25,6.25,690,205,1.8,true);newZoom(7.3,9.55,650,245,1.5,true);add({kind:'c',text:'Environment variables',arrow:true,x:454,y:276,a:3.3,b:5.55});thumbnails();chrome();size()}
-function dialog(html){$('modal').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
-function startJob(type,title){pause();busy=true;let j=job={type,stop:false,at:t};dialog(`<h2>${title}</h2><p id="status">${L('Preparing…','جارٍ التحضير…')}</p><progress id="progress" max="1" value="0"></progress><button class="outline full" id="cancel">${L('Cancel','إلغاء')}</button>`);$('cancel').onclick=cancelJob;return j}
+function dialog(html){$('modal').removeAttribute('aria-labelledby');$('modal').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
+function syncJobControls(){for(const id of ['scan','start','export','encode'])if($(id))$(id).disabled=busy||!!rec}
+function startJob(type,title){
+ pause();busy=true;let j=job={type,stop:false,at:t,controller:new AbortController()};
+ dialog($('jobTemplate').innerHTML);$('modal').setAttribute('aria-labelledby','jobTitle');$('jobTitle').textContent=title;
+ $('cancel').textContent=L('Cancel','إلغاء');$('cancel').onclick=cancelJob;
+ progress(j,null,L('Preparing…','جارٍ التحضير…'));syncJobControls();return j;
+}
 function check(j){if(j.stop||j!==job)throw Error('cancel')}
-function progress(j,v,msg){check(j);$('progress').value=v;$('status').textContent=msg}
-function cancelJob(){if(!job)return;job.stop=true;job.conversion?.cancel();job.worker?.terminate();job.recorder?.state==='recording'&&job.recorder.stop();if($('status'))$('status').textContent=L('Cancelling…','جارٍ الإلغاء…')}
+function progress(j,v,msg){
+ check(j);const bar=$('progress'),percent=Number.isFinite(v)?Math.round(clamp(v,0,1)*100):null;
+ if(percent===null)bar.removeAttribute('value');else bar.value=percent;
+ $('progressPercent').textContent=percent===null?'—':percent+'%';
+ bar.setAttribute('aria-valuetext',msg+(percent===null?'':' · '+percent+'%'));
+ if($('status').textContent!==msg)$('status').textContent=msg;
+}
+function cancelJob(){if(!job||job.stop)return;job.stop=true;job.controller.abort();job.conversion?.cancel().catch(()=>{});job.worker?.terminate().catch(()=>{});job.recorder?.state==='recording'&&job.recorder.stop();if($('status')){$('cancel').disabled=true;$('status').textContent=L('Cancelling…','جارٍ الإلغاء…');$('progress').removeAttribute('value');$('progress').setAttribute('aria-valuetext',$('status').textContent);$('progressPercent').textContent='—'}}
 $('modal').oncancel=e=>{if(busy){e.preventDefault();cancelJob()}};
-function finish(j){if(j!==job)return;busy=false;job=null;$('modal').close();seek(j.at);refresh()}
-function timeout(p,ms=15000){let timer;return Promise.race([p,new Promise((_,rej)=>{timer=setTimeout(()=>rej(Error('Timeout')),ms)})]).finally(()=>clearTimeout(timer))}
+function finish(j){if(j!==job)return;busy=false;job=null;$('modal').close();$('modal').replaceChildren();$('modal').removeAttribute('aria-labelledby');seek(j.at);refresh()}
+function timeout(p,ms=15000,signal){let timer,abort;return Promise.race([p,new Promise((_,rej)=>{timer=setTimeout(()=>rej(Error('Timeout')),ms);abort=()=>rej(Error('cancel'));if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true})})]).finally(()=>{clearTimeout(timer);signal?.removeEventListener('abort',abort)})}
 function once(el,name){return timeout(new Promise((res,rej)=>{function clear(){el.removeEventListener(name,ok);el.removeEventListener('error',bad)}function ok(){clear();res()}function bad(){clear();rej(Error('Media error'))}el.addEventListener(name,ok);el.addEventListener('error',bad)}))}
  async function fileLoad(file){if(!file||busy||rec)return;const maxBytes=750*1024*1024;if(file.size>maxBytes){notify(L('This file is larger than 750 MB. Choose a smaller video.','حجم الملف أكبر من 750 ميجابايت. اختر فيديو أصغر.'));return}let loadJob=startJob('load',L('Loading video locally','فتح الفيديو محلياً'));let url=URL.createObjectURL(file),tmp=document.createElement('video');tmp.muted=true;tmp.preload='auto';tmp.src=url;try{await once(tmp,'loadedmetadata');if(!isFinite(tmp.duration)){const normalized=await normalizeRecording(file,loadJob);check(loadJob);URL.revokeObjectURL(url);url=URL.createObjectURL(normalized);const loaded=once(tmp,'loadeddata');tmp.src=url;await loaded}if(!isFinite(tmp.duration)||tmp.duration<=0||!tmp.videoWidth)throw Error();let len=tmp.duration;if(len>3600)throw Error('Duration limit');check(loadJob);let lenLabel=Math.round(len);reset();demo=false;duration=len;t=0;filename=file.name||'Screen recording.webm';sourceInfo={name:filename,size:file.size,lastModified:file.lastModified,duration:len};loadJob.at=0;if(srcURL)URL.revokeObjectURL(srcURL);srcURL=url;video.src=url;await once(video,'loadeddata');let probe=video.captureStream?.();audioAvailable=Boolean(video.mozHasAudio||video.webkitAudioDecodedByteCount||video.audioTracks?.length||probe?.getAudioTracks().length);probe?.getTracks().forEach(track=>track.stop());check(loadJob);restoreLinkedProject();scene(0);thumbnails();chrome();let strip=canvas(1920,54),c=strip.getContext('2d');for(let i=0;i<20&&srcURL===url;i++){check(loadJob);progress(loadJob,i/20,L('Preparing preview…','تجهيز المعاينة…'));await frameAt(tmp,(i+.25)*len/20);if(url!==srcURL)return;c.drawImage(tmp,i*96,0,96,54)}if(srcURL===url){thumb=strip.toDataURL('image/jpeg',.82);timeline();notify(L(`Loaded ${lenLabel}s video locally.`,`تم تحميل فيديو مدته ${lenLabel} ثانية محلياً.`),2200)}}catch(error){if(loadJob.stop)return;URL.revokeObjectURL(url);if(srcURL===url){srcURL='';video.removeAttribute('src');video.load();audioAvailable=false;demo=true;sourceInfo=null;filename='';duration=10;t=1.2;items=[];thumbnails()}notify(L('Could not decode this video. Try a browser-supported MP4 or WebM under 60 minutes.','تعذر فتح الفيديو. جرّب MP4 أو WebM مدعوماً وأقل من 60 دقيقة.'))}finally{if(srcURL!==url)URL.revokeObjectURL(url);tmp.removeAttribute('src');tmp.load();finish(loadJob)}}
 $('pick').onchange=e=>{fileLoad(e.target.files[0]);e.target.value=''};window.ondragover=e=>{e.preventDefault();if(!busy)document.body.classList.add('drag')};window.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drag')};window.ondrop=e=>{e.preventDefault();document.body.classList.remove('drag');fileLoad(e.dataTransfer.files[0])};
 async function record(){if(busy)return;if(rec){rec.stop();return}pause();let stream;try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true});let parts=[],recordedBytes=0,r=rec=new MediaRecorder(stream);r.ondataavailable=e=>{if(e.data.size){parts.push(e.data);recordedBytes+=e.data.size;if(recordedBytes>740*1024*1024&&r.state==='recording')r.stop()}};let recordingTimer;r.onerror=()=>{clearTimeout(recordingTimer);stream.getTracks().forEach(t=>t.stop());rec=null;chrome();notify(L('Screen recording failed.','فشل تسجيل الشاشة.'))};r.onstop=()=>{clearTimeout(recordingTimer);stream.getTracks().forEach(t=>t.stop());rec=null;chrome();fileLoad(new File(parts,'Screen recording.'+(r.mimeType.includes('mp4')?'mp4':'webm'),{type:r.mimeType}))};stream.getVideoTracks()[0].onended=()=>{if(r.state==='recording')r.stop()};r.start(500);recordingTimer=setTimeout(()=>{if(r.state==='recording')r.stop()},3599*1000);chrome()}catch{stream?.getTracks().forEach(t=>t.stop());rec=null;notify(L('Screen sharing was denied or blocked by this preview sandbox. Upload a video or use Demo Studio instead.','منع المتصفح أو إطار المعاينة مشاركة الشاشة. ارفع فيديو أو استخدم الاستوديو التجريبي.'),6500)}}
 async function frameAt(v,n){n=Math.max(0,Math.min(n,duration-.001));if(Math.abs(v.currentTime-n)<.0001&&v.readyState>=2&&!v.seeking)return;let done=once(v,'seeked');v.currentTime=n;await done}
-async function createOCRWorker(j,language,options){let abandoned=false;const pending=Tesseract.createWorker(language,1,options);pending.then(worker=>{if(abandoned||j.stop)worker.terminate()}).catch(()=>{});try{return await timeout(pending,60000)}catch(error){abandoned=true;throw error}}
+async function createOCRWorker(j,language,options){let abandoned=false;const pending=Tesseract.createWorker(language,1,options);pending.then(worker=>{if(abandoned||j.stop)worker.terminate()}).catch(()=>{});try{return await timeout(pending,60000,j.controller.signal)}catch(error){abandoned=true;throw error}}
 
 // Browser recordings can omit duration and seek indexes. Rebuild only the container;
 // retain every media track and compressed packet without transcoding.
@@ -167,14 +192,73 @@ async function normalizeRecording(blob,j){
  }finally{j.conversion=null;input.dispose()}
 }
 
-function ocrScript(){if(window.Tesseract)return Promise.resolve();return timeout(new Promise((ok,bad)=>{let s=document.createElement('script');s.src='./vendor/tesseract/tesseract.min.js';s.onload=ok;s.onerror=bad;document.head.appendChild(s)}))}
- async function scan(){if(busy||rec)return;let rs;try{rs=compiled()}catch{notify(L('Invalid regular expression. Check Rules.','تعبير نمطي غير صالح. راجع القواعد.'));return}let j=startJob('scan',demo?L('Demo Text Index','فهرس النص التجريبي'):'Tesseract OCR'),found=[];try{if(demo){found=indexScan();progress(j,1,L('Reading indexed frames…','قراءة الإطارات المفهرسة…'));await wait(240)}else{progress(j,.01,L('Loading local OCR engine…','تحميل محرك القراءة المحلي…'));await ocrScript();check(j);const worker=await createOCRWorker(j,ocrLang,{workerPath:'./vendor/tesseract/worker.min.js',corePath:'./vendor/core',langPath:'./vendor/lang',workerBlobURL:false,logger:m=>{if(job===j&&!j.stop&&m.status==='loading language traineddata')progress(j,.01,L('Loading OCR language…','تحميل لغة القراءة…'))}});if(j.stop){worker.terminate();return}j.worker=worker;let q=videoBox(),w=Math.min(1600,video.videoWidth),h=Math.round(w*video.videoHeight/video.videoWidth),copy=canvas(w,h),m=copy.getContext('2d'),total=Math.ceil(duration/interval);for(let i=0;i<total;i++){let n=i*interval;progress(j,i/total,L(`Scanning frame ${i+1}/${total}…`,`فحص الإطار ${i+1}/${total}…`));await frameAt(video,n);check(j);m.filter='grayscale(1) contrast(1.6)';m.drawImage(video,0,0,w,h);let {data}=await timeout(worker.recognize(copy),60000);check(j);for(let line of data.lines||[]){let words=line.words||[],full='',bounds=[];for(let word of words){let start=full.length;full+=word.text;bounds.push({...word,start,end:full.length});full+=' '}let hits=[];for(let r of rs){for(let match of full.matchAll(new RegExp(r.re,'g'))){if(!match[0])continue;let a=match.index,b=a+match[0].length,hit=bounds.filter(z=>z.end>a&&z.start<b);if(!hit.length||hits.some(g=>g.some(v=>hit.includes(v))))continue;hits.push(hit);let x=Math.min(...hit.map(v=>v.bbox.x0)),y=Math.min(...hit.map(v=>v.bbox.y0)),x1=Math.max(...hit.map(v=>v.bbox.x1)),y1=Math.max(...hit.map(v=>v.bbox.y1));let box={x:q.x+x*q.w/w-8,y:q.y+y*q.h/h-5,w:(x1-x)*q.w/w+16,h:(y1-y)*q.h/h+10},a0=Math.max(0,n-interval+.001),b0=Math.min(duration,n+interval);if(!n)a0=0;let prev=found.find(d=>d.k===r.k&&d.b>=n-.001&&Math.abs(d.x-box.x)<12&&Math.abs(d.y-box.y)<8);if(prev){prev.b=b0;let right=Math.max(prev.x+prev.w,box.x+box.w),bottom=Math.max(prev.y+prev.h,box.y+box.h);prev.x=Math.min(prev.x,box.x);prev.y=Math.min(prev.y,box.y);prev.w=right-prev.x;prev.h=bottom-prev.y}else found.push(secret(r,box,a0,b0,Math.round(Math.min(...hit.map(v=>v.confidence)))))}}}}}check(j);save();items=items.filter(o=>o.kind!=='s'||!o.auto);found.forEach(add);tab=0;sel=null;notify(L(`${found.length} secrets found · Review redactions before export.`,`تم العثور على ${found.length} من الأسرار. راجع الحجب قبل التصدير.`))}catch(e){if(!j.stop)notify(L('OCR failed. Check that the local engine files loaded, or draw redactions manually.','تعذرت القراءة. تحقق من اتصال الشبكة أو أضف الحجب يدوياً.'),6000)}finally{j.worker?.terminate();finish(j)}}
+function ocrScript(j){if(window.Tesseract)return Promise.resolve();return timeout(new Promise((ok,bad)=>{let s=document.createElement('script');s.src='./vendor/tesseract/tesseract.min.js';s.onload=ok;s.onerror=bad;document.head.appendChild(s)}),15000,j.controller.signal)}
+function ocrProgress(j,message){
+ if(job!==j||j.stop)return;
+ const {language,frame,total}=j.ocr;
+ const value=Number.isFinite(message.progress)?clamp(message.progress,0,1):null;
+ const step={
+  'loading tesseract core':L('Loading OCR engine','تحميل محرك القراءة'),
+  'initializing tesseract':L('Initializing OCR engine','تهيئة محرك القراءة'),
+  'loading language traineddata':L('Loading language data','تحميل بيانات اللغة'),
+  'initializing api':L('Preparing text recognition','تجهيز التعرف على النص')
+ }[message.status]||L('Preparing OCR','تجهيز القراءة');
+ if(message.status==='recognizing text'&&frame>=0){
+  const detail=L(`Recognizing frame ${frame+1}/${total}`,`قراءة الإطار ${frame+1}/${total}`);
+  progress(j,value===null?null:(frame+value)/total,`${detail} · ${language}${value===null?'':' · '+Math.round(value*100)+'%'}`);
+ }else if(frame<0)progress(j,value,`${step} · ${language}`);
+}
+async function scan(){
+ if(busy||rec)return;
+ let rs;try{rs=compiled()}catch{notify(L('Invalid regular expression. Check Rules.','تعبير نمطي غير صالح. راجع القواعد.'));return}
+ let j=startJob('scan',demo?L('Demo Text Index','فهرس النص التجريبي'):'Tesseract OCR'),found=[];
+ try{
+  if(demo){found=indexScan();progress(j,1,L('Reading indexed frames…','قراءة الإطارات المفهرسة…'));await wait(240)}
+  else{
+   const language={eng:L('English','الإنجليزية'),ara:L('Arabic','العربية'),'eng+ara':L('English + Arabic','الإنجليزية + العربية')}[ocrLang];
+   j.ocr={language,frame:-1,total:Math.ceil(duration/interval)};
+   progress(j,null,L('Loading local OCR engine','تحميل محرك القراءة المحلي')+' · '+language);
+   await ocrScript(j);check(j);
+   const worker=await createOCRWorker(j,ocrLang,{workerPath:'./vendor/tesseract/worker.min.js',corePath:'./vendor/core',langPath:'./vendor/lang',workerBlobURL:false,logger:m=>ocrProgress(j,m)});
+   if(j.stop){worker.terminate();return}j.worker=worker;
+   let q=videoBox(),w=Math.min(1600,video.videoWidth),h=Math.round(w*video.videoHeight/video.videoWidth),copy=canvas(w,h),m=copy.getContext('2d'),total=j.ocr.total;
+   for(let i=0;i<total;i++){
+    let n=i*interval;j.ocr.frame=i;
+    progress(j,i/total,L(`Reading frame ${i+1}/${total}`,`تحميل الإطار ${i+1}/${total}`)+' · '+language);
+    await frameAt(video,n);check(j);m.filter='grayscale(1) contrast(1.6)';m.drawImage(video,0,0,w,h);
+    let {data}=await timeout(worker.recognize(copy),60000,j.controller.signal);check(j);
+    for(let line of data.lines||[]){
+     let words=line.words||[],full='',bounds=[];
+     for(let word of words){let start=full.length;full+=word.text;bounds.push({...word,start,end:full.length});full+=' '}
+     let hits=[];
+     for(let r of rs){for(let match of full.matchAll(new RegExp(r.re,'g'))){
+      if(!match[0])continue;
+      let a=match.index,b=a+match[0].length,hit=bounds.filter(z=>z.end>a&&z.start<b);
+      if(!hit.length||hits.some(g=>g.some(v=>hit.includes(v))))continue;
+      hits.push(hit);
+      let x=Math.min(...hit.map(v=>v.bbox.x0)),y=Math.min(...hit.map(v=>v.bbox.y0)),x1=Math.max(...hit.map(v=>v.bbox.x1)),y1=Math.max(...hit.map(v=>v.bbox.y1));
+      let box={x:q.x+x*q.w/w-8,y:q.y+y*q.h/h-5,w:(x1-x)*q.w/w+16,h:(y1-y)*q.h/h+10},a0=Math.max(0,n-interval+.001),b0=Math.min(duration,n+interval);
+      if(!n)a0=0;
+      let prev=found.find(d=>d.k===r.k&&d.b>=n-.001&&Math.abs(d.x-box.x)<12&&Math.abs(d.y-box.y)<8);
+      if(prev){prev.b=b0;let right=Math.max(prev.x+prev.w,box.x+box.w),bottom=Math.max(prev.y+prev.h,box.y+box.h);prev.x=Math.min(prev.x,box.x);prev.y=Math.min(prev.y,box.y);prev.w=right-prev.x;prev.h=bottom-prev.y}
+      else found.push(secret(r,box,a0,b0,Math.round(Math.min(...hit.map(v=>v.confidence)))))
+     }}
+    }
+    progress(j,(i+1)/total,L(`Scanned frame ${i+1}/${total}`,`اكتمل فحص الإطار ${i+1}/${total}`)+' · '+language);
+   }
+  }
+  check(j);save();items=items.filter(o=>o.kind!=='s'||!o.auto);found.forEach(add);tab=0;sel=null;
+  notify(L(`${found.length} secrets found · Review redactions before export.`,`تم العثور على ${found.length} من الأسرار. راجع الحجب قبل التصدير.`));
+ }catch(e){if(!j.stop)notify(L('OCR failed. Check that the local engine files loaded, or draw redactions manually.','تعذرت القراءة. تحقق من تحميل ملفات المحرك المحلية أو أضف الحجب يدوياً.'),6000)}
+ finally{j.worker?.terminate().catch(()=>{});finish(j)}
+}
  function outputName(ext){let base=(filename||'RedactZoom').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]+/g,'_').trim()||'RedactZoom';return `${base}-redacted.${ext}`}
  function exportDialog(){if(busy||rec)return;pause();let enabled=items.filter(o=>o.kind==='s'&&o.on).length,hasAudio=!demo&&audioAvailable;dialog(`<h2>${L('Export Video','تصدير الفيديو')}</h2><p>1280 × 720 · 30 FPS · ${fmt(duration)}<br>${L('Active redactions','الحجب المفعّل')}: ${enabled}</p><p>${L('Effects are burned into the video. Scans may miss secrets. Review every frame and use Solid Black for sensitive values.','تُدمج التأثيرات في الفيديو. قد يفوت الفحص بعض الأسرار. راجع الإطارات واستخدم الأسود الصلب للقيم الحساسة.')}</p>${bool('solid',L('Force solid black on enabled masks','استخدم الأسود لكل حجب مفعّل'),true)}<p>${hasAudio?L('Audio will be preserved when supported by this browser. MP4 or WebM will be selected automatically.','سيتم الحفاظ على الصوت إذا كان المتصفح يدعمه. سيتم اختيار MP4 أو WebM تلقائياً.'):L('Video only · No audio track is available. MP4 when supported, otherwise WebM.','فيديو فقط · لا يوجد مسار صوت متاح. MP4 عند توفر الدعم، وإلا WebM.')}</p>${btn('encode','download',L('Export Video','تصدير الفيديو'),'primary full')}<button id="close" class="full outline">${L('Cancel','إلغاء')}</button>`);$('close').onclick=()=>$('modal').close();$('encode').onclick=()=>encode($('solid').checked)}
  function renderExport(j,out,n){check(j);if(!j.solid){render(out,n);return}let old=items;items=old.map(o=>o.kind==='s'?{...o,effect:'black'}:o);try{render(out,n)}finally{items=old}}
- async function exportFrame(j,out,n){check(j);if(!demo)await frameAt(video,n);renderExport(j,out,n);progress(j,n/duration,L('Encoding locally','ترميز محلي')+' · '+Math.round(100*n/duration)+'%')}
+ async function exportFrame(j,out,n){check(j);if(!demo)await frameAt(video,n);renderExport(j,out,n)}
  
 async function encodeOfflineAudio(j,out){
+ progress(j,null,L('Preparing video and audio','تجهيز الفيديو والصوت'));
  const {Input,BlobSource,ALL_FORMATS,Output,BufferTarget,WebMOutputFormat,Conversion,VideoSample}=await import('./vendor/mediabunny/mediabunny.mjs');
  check(j);const source=await fetch(srcURL).then(r=>r.blob());check(j);
  const input=new Input({source:new BlobSource(source),formats:ALL_FORMATS});
@@ -189,12 +273,74 @@ async function encodeOfflineAudio(j,out){
    }},audio:{codec:'opus'}});
   if(!conversion.isValid||conversion.discardedTracks.length)throw Error('Cannot preserve all primary tracks');
   j.conversion=conversion;check(j);
-  conversion.onProgress=value=>{if(!j.stop)progress(j,value,L('Encoding video and audio locally','ترميز الفيديو والصوت محلياً')+' · '+Math.round(value*100)+'%')};
+   conversion.onProgress=value=>{if(job===j&&!j.stop)progress(j,value,L('Encoding video and audio locally','ترميز الفيديو والصوت محلياً'))};
   await conversion.execute();check(j);
   const blob=new Blob([output.target.buffer],{type:'video/webm'});if(!blob.size)throw Error('Empty export');return blob;
  }finally{j.conversion=null;decodedExportSample=null;input.dispose()}
 }
 
 async function encodeWithAudio(j,out,mime){let sourceStream=video.captureStream?.();if(!sourceStream?.getAudioTracks().length){sourceStream?.getTracks().forEach(track=>track.stop());throw Error('No audio track')}let canvasStream=out.captureStream(30);let stream=new MediaStream([...canvasStream.getVideoTracks(),...sourceStream.getAudioTracks()]),r=j.recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6500000}),parts=[];r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};let stopped=new Promise((res,rej)=>{r.onstop=res;r.onerror=rej}),oldMuted=video.muted,oldRate=video.playbackRate;try{await frameAt(video,0);video.muted=false;video.playbackRate=1;renderExport(j,out,0);r.start(250);await video.play();let start=performance.now(),frame=0;while(!video.ended&&video.currentTime<duration-.02){check(j);if(document.hidden||performance.now()-start>(duration+20)*1000)throw Error('Export interrupted');let n=video.currentTime;renderExport(j,out,n);progress(j,n/duration,L('Encoding locally','ترميز محلي')+' · '+Math.round(100*n/duration)+'%');frame++;await wait(Math.max(0,start+frame*1000/30-performance.now()))}renderExport(j,out,duration-.001);await wait(120);check(j);r.stop();await stopped;let result=new Blob(parts,{type:mime});if(!result.size)throw Error('No recorded frames');return result}finally{if(r.state==='recording'){r.stop();try{await stopped}catch{}}video.pause();video.muted=oldMuted;video.playbackRate=oldRate;canvasStream.getTracks().forEach(track=>track.stop());sourceStream.getTracks().forEach(track=>track.stop())}}
- async function encode(solid){let j=startJob('export',L('Export Video','تصدير الفيديو')),out=canvas(),blob,ext='mp4';j.solid=solid;let count=Math.ceil(duration*30);try{if(!demo&&audioAvailable&&window.VideoEncoder){try{blob=await encodeOfflineAudio(j,out);ext='webm';j.audioPreserved=true}catch(err){check(j);blob=null}}if(!blob&&!demo&&audioAvailable&&video.captureStream&&window.MediaRecorder){let mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(s=>MediaRecorder.isTypeSupported(s));if(mime){try{ext=mime.includes('mp4')?'mp4':'webm';blob=await encodeWithAudio(j,out,mime);j.audioPreserved=true}catch(err){if(j.stop)throw err;blob=null}}}if(!blob){try{ext='mp4';if(!window.VideoEncoder)throw Error();let {Output,Mp4OutputFormat,BufferTarget,CanvasSource}=await timeout(import('./vendor/mediabunny/mediabunny.mjs'),8500);check(j);let output=new Output({format:new Mp4OutputFormat(),target:new BufferTarget()}),src=new CanvasSource(out,{codec:'avc',bitrate:6000000,keyFrameInterval:2});output.addVideoTrack(src,{frameRate:30});await output.start();for(let i=0;i<count;i++){await exportFrame(j,out,i/30);await src.add(i/30,1/30);if(i%8===0)await wait(0)}src.close();await output.finalize();blob=new Blob([output.target.buffer],{type:'video/mp4'})}catch(err){check(j);ext='webm';let stream=out.captureStream(30),mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(s=>MediaRecorder.isTypeSupported(s));if(!mime)throw Error();if(mime.includes('mp4'))ext='mp4';let r=j.recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6500000}),parts=[];r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};let stopped=new Promise((res,rej)=>{r.onstop=res;r.onerror=rej});try{await exportFrame(j,out,0);r.start();let start=performance.now();for(let i=0;i<count;i++){await exportFrame(j,out,i/30);await wait(Math.max(0,start+(i+1)*1000/30-performance.now()))}check(j);r.stop();await stopped;blob=new Blob(parts,{type:mime})}finally{stream.getTracks().forEach(track=>track.stop())}}}check(j);if(!blob?.size)throw Error();finish(j);let url=URL.createObjectURL(blob);dialog(`<h2>${L('Export ready','التصدير جاهز')}</h2><p>${ext.toUpperCase()} · ${(blob.size/1048576).toFixed(2)} MB · ${L('Processed locally','تمت المعالجة محلياً')}</p>${!demo&&audioAvailable&&!j.audioPreserved?'<p role="alert">'+L('This export has NO AUDIO: audio capture failed. The original file is unchanged.','هذا التصدير بدون صوت: تعذر التقاط الصوت. الملف الأصلي لم يتغير.')+'</p>':''}<a class="primary full" href="${url}" download="${esc(outputName(ext))}">${I('download')}${L('Download video','تنزيل الفيديو')}</a><button class="full outline" id="done">${L('Done','تم')}</button>`);$('done').onclick=()=>{$('modal').close();setTimeout(()=>URL.revokeObjectURL(url),30000)}}catch(e){if(!j.stop)notify(L('Encoding failed. Try a current version of Chrome or Edge with video encoding enabled.','فشل الترميز. جرّب إصداراً حديثاً من Chrome أو Edge.'));finish(j)}}
- loadDemo();const recovered=recoverProject();document.fonts.ready.then(()=>{artwork();if(demo){let idx;try{idx=indexScan()}catch{}if(idx&&!recovered)for(let o of items.filter(o=>o.kind==='s'&&o.auto)){let d=idx.find(d=>d.k===o.k);if(d){o.x=d.x;o.w=d.w}}thumbnails()}booting=false;refresh()});
+async function encode(solid){
+ if(busy||rec)return;
+ if($('encode'))$('encode').disabled=true;
+ let j=startJob('export',L('Export Video','تصدير الفيديو')),out=canvas(),blob,ext='mp4';j.solid=solid;
+ let count=Math.ceil(duration*30);
+ try{
+  if(!demo&&audioAvailable&&window.VideoEncoder){
+   try{blob=await encodeOfflineAudio(j,out);ext='webm';j.audioPreserved=true}catch(err){check(j);blob=null}
+  }
+  if(!blob&&!demo&&audioAvailable&&video.captureStream&&window.MediaRecorder){
+   let mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(s=>MediaRecorder.isTypeSupported(s));
+   if(mime){try{
+    progress(j,null,L('Preparing real-time audio export','تجهيز تصدير الصوت بالوقت الفعلي'));
+    ext=mime.includes('mp4')?'mp4':'webm';blob=await encodeWithAudio(j,out,mime);j.audioPreserved=true;
+   }catch(err){check(j);blob=null}}
+  }
+  if(!blob){
+   let output;
+   try{
+    progress(j,null,L('Preparing video encoder','تجهيز مرمّز الفيديو'));
+    ext='mp4';if(!window.VideoEncoder)throw Error();
+    let {Output,Mp4OutputFormat,BufferTarget,CanvasSource}=await timeout(import('./vendor/mediabunny/mediabunny.mjs'),8500);check(j);
+    output=new Output({format:new Mp4OutputFormat(),target:new BufferTarget()});
+    let src=new CanvasSource(out,{codec:'avc',bitrate:6000000,keyFrameInterval:2});
+    output.addVideoTrack(src,{frameRate:30});await output.start();
+    for(let i=0;i<count;i++){
+     await exportFrame(j,out,i/30);await src.add(i/30,1/30);
+     progress(j,(i+1)/count,L('Encoding video locally','ترميز الفيديو محلياً'));
+     if(i%8===0)await wait(0);
+    }
+    src.close();progress(j,null,L('Finalizing video file','إنهاء تجهيز ملف الفيديو'));
+    await output.finalize();check(j);blob=new Blob([output.target.buffer],{type:'video/mp4'});
+   }catch(err){
+    if(output&&output.state!=='finalized')try{await output.cancel()}catch{}
+    check(j);progress(j,null,L('Preparing real-time video export','تجهيز تصدير الفيديو بالوقت الفعلي'));
+    ext='webm';let mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(s=>MediaRecorder.isTypeSupported(s));
+    if(!mime)throw Error();if(mime.includes('mp4'))ext='mp4';
+    let stream=out.captureStream(30),r,stopped;
+    try{
+     r=j.recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6500000});let parts=[];
+     r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+     stopped=new Promise((res,rej)=>{r.onstop=res;r.onerror=rej});
+     await exportFrame(j,out,0);r.start();let start=performance.now();
+     for(let i=0;i<count;i++){
+      await exportFrame(j,out,i/30);await wait(Math.max(0,start+(i+1)*1000/30-performance.now()));
+      progress(j,(i+1)/count,L('Encoding video in real time','ترميز الفيديو بالوقت الفعلي'));
+     }
+     progress(j,null,L('Finalizing video file','إنهاء تجهيز ملف الفيديو'));
+     r.stop();await stopped;blob=new Blob(parts,{type:mime});
+    }finally{
+     if(r?.state==='recording'){r.stop();try{await stopped}catch{}}
+     stream.getTracks().forEach(track=>track.stop());
+    }
+   }
+  }
+  check(j);if(!blob?.size)throw Error();progress(j,1,L('Export complete','اكتمل التصدير'));finish(j);
+  let url=URL.createObjectURL(blob);
+  dialog(`<h2>${L('Export ready','التصدير جاهز')}</h2><p>${ext.toUpperCase()} · ${(blob.size/1048576).toFixed(2)} MB · ${L('Processed locally','تمت المعالجة محلياً')}</p>${!demo&&audioAvailable&&!j.audioPreserved?'<p role="alert">'+L('This export has NO AUDIO: audio capture failed. The original file is unchanged.','هذا التصدير بدون صوت: تعذر التقاط الصوت. الملف الأصلي لم يتغير.')+'</p>':''}<a class="primary full" href="${url}" download="${esc(outputName(ext))}">${I('download')}${L('Download video','تنزيل الفيديو')}</a><button class="full outline" id="done">${L('Done','تم')}</button>`);
+  $('done').onclick=()=>{$('modal').close();setTimeout(()=>URL.revokeObjectURL(url),30000)};
+ }catch(e){if(!j.stop)notify(L('Encoding failed. Try a current version of Chrome or Edge with video encoding enabled.','فشل الترميز. جرّب إصداراً حديثاً من Chrome أو Edge.'));finish(j)}
+}
+ // Restore defaults before creating demo masks, then after autosave recovery so a stale
+ // project cannot replace the user's latest defaults. Existing masks keep their edits.
+ restorePreferences();loadDemo();const recovered=recoverProject();restorePreferences();document.fonts.ready.then(()=>{artwork();if(demo){let idx;try{idx=indexScan()}catch{}if(idx&&!recovered)for(let o of items.filter(o=>o.kind==='s'&&o.auto)){let d=idx.find(d=>d.k===o.k);if(d){o.x=d.x;o.w=d.w}}thumbnails()}booting=false;refresh()});
