@@ -1,52 +1,69 @@
-# RedactZoom — Static Website Package
+# RedactZoom
 
-A video editor for redacting sensitive information from screen recordings. Processing runs in the browser, without user accounts or a backend.
+RedactZoom is a free, browser-based editor for finding and redacting sensitive information in screen recordings. Videos stay on your device: OCR, editing, and export run locally, with no account or upload step.
 
-## Run Locally
+**Open the editor:** <https://redactzoom.gaminggrus.workers.dev>
 
-From this folder, run `python -m http.server 8765 --bind 127.0.0.1`, then open `http://localhost:8765/` in a recent version of Chrome or Edge. Opening `app.html` through `file://` is unsupported because the application uses workers and JavaScript modules.
+## Features
 
-## Usage
+- Local video processing with no sign-in, tracking, or server-side media upload
+- OCR in eight bundled languages: English, Arabic, Simplified Chinese, Spanish, French, German, Russian, and Turkish
+- Automatic text scanning and manual redaction regions
+- Blur, solid black boxes, and pixelation, with a Before/After preview
+- Timeline editing, autosave, downloadable project files, undo, and redo
+- `Space` to play or pause; `Ctrl+Z` to undo
+- MP4 and WebM export up to 1080p and 60 fps, with selectable frame rate and bitrate
+- English, Arabic, Chinese, Spanish, French, German, Russian, and Turkish interface
 
-Use the globe menu at the top of any page to choose the interface language: English, Arabic, Simplified Chinese, Spanish, French, German, Russian, or Turkish. The menu opens below the button and supports arrow keys, Home/End, Enter, and Escape. The choice is saved in `redactzoom-ui-language-v1` when local storage is available and follows you between pages. Arabic uses right-to-left layout. Interface language is independent of OCR language selection in Rules and is not part of project files.
+OCR is a review aid and can miss text. Inspect the exported video before sharing. Use solid black masks for secrets; blur and pixelation can leave details recognizable.
 
-1. Open the editor and upload a browser-supported MP4 or WebM file, up to 750 MiB and 60 minutes. These limits do not guarantee performance on every device.
-2. In Rules, choose one or more OCR languages: English, Arabic, Simplified Chinese, Spanish, French, German, Russian, or Turkish. Select a scan interval; fewer languages generally scan faster. Language choices and default redaction style/intensity are saved locally when browser storage is available. Detecting specific text requires suitable rules; the default rules target API keys, tokens, email addresses, and IP addresses.
-3. Run Scan Secrets and review the redaction regions and their timing. Add manual redactions as needed.
-4. Export the video. Solid Black is enabled by default in the export dialog. Blur and Pixelate remain available in the editor preview.
-5. Exporting with audio uses local frame processing through WebCodecs when available. A recording fallback runs in real time and requires the tab to remain visible. An explicit message appears if the export contains no audio.
+## How to Use
 
-## Saving Projects
+1. Open the editor and choose an MP4 or WebM file, or record a screen in the browser.
+2. In **Rules**, choose one or more OCR languages and a scan interval.
+3. Run **Scan Secrets**. Review the detected regions, then add or adjust masks on the preview and timeline.
+4. Choose **Before/After** to check the result. Select solid black for values that must be hidden.
+5. Export at the desired resolution, frame rate, and bitrate. Review the downloaded file before sharing it.
 
-Autosave keeps your edits in the browser. After reloading, select the same video file to restore the project. Matching uses the file name, size, and duration; it does not verify the file's contents. Selecting a different video starts a new project. Save project downloads your edits as a JSON file. Open project loads that file, after which you may need to select the original video again. The video itself is not saved automatically.
+Projects save editing data in browser storage. The source video is not included; select the same source again after reloading. You can also save and reopen a project JSON file.
+
+Custom detection rules run in a local worker with a time limit. Invalid, oversized, or excessively expensive rules stop the scan while keeping the current edits.
+
+## Local Development
+
+Use Python 3 to serve the folder over localhost:
+
+```sh
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+Then open <http://localhost:8765/> in a recent desktop Chrome or Edge. The editor uses JavaScript modules, workers, WebAssembly, and browser media APIs, so opening `app.html` directly with `file://` is not supported.
+
+The deployed app uses bundled files from `vendor/`; it does not load runtime libraries, fonts, or OCR data from a CDN. `tools/prepare-release.py` is a maintainer script that can download the pinned upstream dependencies when rebuilding or restoring the vendor bundle, then writes a checksum manifest.
 
 ## Deployment
 
-- Netlify: Upload the entire folder to Netlify Drop. No build command is required.
-- Cloudflare Pages: Create a Direct Upload project and upload the website files, including the complete `vendor` folder.
-- Vercel: Import the files, select Other, leave the Build Command empty, and use the project root as the output directory.
-- HTTPS is included with the hosting provider's address. Connect your own domain later through the provider's settings.
-- `_headers` and `vercel.json` configure security policies for resource loading. No API keys or database are required.
-- The OCR and export libraries and all eight language models are included in `vendor`. The application does not require an external CDN at runtime. It is not a fully offline application; no service worker is included.
-- `_headers` caches all `/vendor/*` files, including `.traineddata.gz`, for one year. Change asset URLs when replacing a cached model. Each bundled model is below the 25 MiB per-file limit for Cloudflare Workers Static Assets and Pages.
-- No placeholder contact email is provided. Add your actual contact details and the relevant hosting privacy information before promoting the site publicly. This package does not create a hosting account, register a domain, or publish the site automatically.
+Deploy the repository as a static site and keep the full `vendor/` directory. No build command, API key, database, or application server is required. Cloudflare Pages and other static hosts can serve the files directly. `_headers` contains the Cloudflare security and cache rules; `vercel.json` contains equivalent response headers for Vercel.
 
-## Release Limitations
+## Privacy
 
-- Exports use 1280 × 720 resolution at 30 FPS. Video with audio uses WebM and frame processing through WebCodecs, with MediaRecorder/captureStream as a fallback. Silent exports use MP4 when supported, or WebM as a fallback.
-- Scanning samples frames and may miss text or secrets that appear briefly. It does not replace manual review. Blur and Pixelate are not recommended for sensitive secrets.
-- The target browsers are desktop Chrome and Edge. This package does not claim testing on Safari, Firefox, or mobile browsers; functionality varies between them.
-- Screen recording requires screen-sharing permission and HTTPS or localhost. Audio availability depends on the shared source and browser.
-- This release does not include accounts, payments, cloud storage, or tracking tools.
+The editor processes video, frames, recognized text, and exports in the browser. It does not send media or OCR results to an application server. The host still receives ordinary website requests and may process request metadata such as IP addresses in its operational logs. Language settings, project edits, and export preferences use local browser storage when available.
 
-## Maintenance
+## Export and Compatibility Notes
 
-The Matte Studio Utility theme is bundled in `studio.css`: shared charcoal/amber tokens, public-page layouts, and editor presentation. Editor geometry lives in `editor.css`; `i18n.css` supplies dropdown positioning and responsive language controls. Keep canvas dimensions, timeline geometry, element IDs, and hidden-state rules intact when changing styles. System sans-serif and monospace fonts are used without font downloads. The landing-page editor illustration is HTML/CSS, not an interactive editor or a screenshot of user media.
+- Resolution options are Original (capped at 1080p), 720p, and 1080p. Frame rate is Original (capped at 60 fps), 30 fps, or 60 fps. Bitrate targets are 5, 10, and 16 Mbps.
+- The source aspect ratio is preserved without spatial upscaling. Encoder dimensions are even; rounding can add a narrow edge pad. Square and ultrawide sources fit within the selected bounds.
+- Original frame rate is estimated from local source packets. If it cannot be determined, the app uses 30 fps. Choosing 60 fps for a slower source repeats frames; it does not create new motion. Bitrate is an encoder target, not a guaranteed file size.
+- Export uses local WebCodecs when supported. The real-time MediaRecorder fallback requires the tab to stay visible, and its frame cadence and bitrate may vary. Unsupported configurations produce an error instead of silently lowering the selected settings.
+- Audio preservation depends on the source and browser. The editor reports when audio cannot be retained.
+- Screen recording requires browser permission and HTTPS or localhost. OCR and encoding performance depend on the device. Safari, Firefox, and mobile browsers have not been validated for this release.
 
-Interface translations are bundled in `locales/editor.js` and `locales/pages.js`. `i18n.js` handles language selection and text lookup; `site.js` translates marked public-page content. No external translation service is used. Keep all language columns and dynamic placeholders in sync when adding messages. Editor content entered by the user, including callouts and custom rules, is not translated when changing the interface language.
+## Project Structure
 
-`app.js` contains the distributed editor code. `tools/prepare-release.py` uses Python to download pinned library versions and prepare the initial build. After that build exists, edit `app.js` directly. `vendor/manifest.json` records dependency sources, file sizes, and checksums. License files are stored alongside the libraries; see `THIRD_PARTY.md`.
+- `app.html`, `app.js`, `rule-worker.js`, `editor.css`, and `studio.css`: editor, local rule matching, and shared visual styles
+- `i18n.js`, `i18n.css`, and `locales/`: bundled interface translations
+- `vendor/`: locally served OCR, media, WebAssembly, and language-model files
+- `tools/prepare-release.py`: dependency preparation and checksum manifest generation
+- `VALIDATION.md`: recorded browser and export verification
 
-The six additional languages use the official Tesseract.js `4.0.0_fast` distribution of `tessdata_fast`, pinned to a Git revision in the release script. English and Arabic retain their existing `4.0.0_best_int` models. Run `python tools/prepare-release.py` to restore missing bundled assets and regenerate the manifest; it validates gzip data and rejects files above 25 MiB.
-
-Before an OCR scan, the browser checks the selected same-origin language files against the sizes and SHA-256 checksums in `vendor/manifest.json`. Tesseract uses the HTTP-cached files directly instead of a separate IndexedDB language cache. A missing, truncated, or changed model stops the scan with a language-specific message and keeps existing redactions. Restore the correct file and manifest, or select another language in Rules, then retry. OCR language combinations are also preserved in saved project JSON files.
+Third-party notices and licenses are listed in `THIRD_PARTY.md` and alongside the bundled libraries.

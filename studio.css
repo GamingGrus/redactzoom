@@ -34,6 +34,8 @@ body[data-editor] #view{border-radius:0;box-shadow:none}
 body[data-editor].expanded .screen{margin:0}
 body[data-editor].expanded #stage{height:100dvh}
 body[data-editor] .toolarea{height:50px;background:var(--panel);border-top:1px solid var(--line);justify-content:space-between;padding:0 12px;gap:12px}
+body[data-editor] .preview-compare{height:30px;padding:0 12px;border:1px solid #41464e;background:#101214;color:var(--muted);font-size:11px;flex-shrink:0;white-space:nowrap}
+body[data-editor] .preview-compare[aria-pressed=true]{border-color:#8c6c34;background:#252117;color:var(--accent)}
 body[data-editor] .tools{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;gap:2px}
 body[data-editor] .tools button{color:#bac1c9;height:30px}
 body[data-editor] .tools button.active{background:#2d2518;border-color:#65502c;color:var(--accent)}
@@ -93,6 +95,15 @@ body[data-editor] #head,body[data-editor] #head:after{background:var(--accent);b
 body[data-editor] #toast{background:#1c1f24;border-color:#4a515b;border-radius:4px;box-shadow:0 4px 14px #0004}
 body[data-editor] dialog{background:var(--panel);border-color:#4a515b;border-radius:5px;box-shadow:0 8px 24px #0005}
 body[data-editor] dialog::backdrop{background:#060708c9;backdrop-filter:none}
+body[data-editor] dialog{max-height:calc(100dvh - 32px);overflow-y:auto}
+body[data-editor] .export-settings{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px 10px;align-items:center;min-width:0;margin:18px 0;padding:14px 12px;border:1px solid #343940;border-radius:3px}
+body[data-editor] .export-settings legend{padding-inline:5px;font-size:12px;font-weight:600}
+body[data-editor] .export-settings label{white-space:normal;overflow-wrap:anywhere}
+body[data-editor] .export-settings select{width:100%;font-size:12px}
+body[data-editor] .export-settings p{grid-column:1/-1;margin:0;font-size:11px}
+body[data-editor] .export-readout{font:11px/1.8 var(--mono);color:var(--text);overflow-wrap:anywhere}
+body[data-editor] .export-note{color:var(--muted);font-size:11px}
+@media(max-width:420px){body[data-editor] .export-settings{grid-template-columns:minmax(0,1fr);gap:8px}body[data-editor] .export-settings select{margin-bottom:5px}}
 body[data-editor] .job-progress p{color:#bfc6cf}
 body[data-editor] .job-percent{color:var(--accent);font:12px var(--mono)}
 body[data-editor] .job-progress progress{height:6px;border-radius:1px;background:#30343b}
@@ -101,7 +112,7 @@ body[data-editor] .job-progress progress::-webkit-progress-value{background:var(
 body[data-editor] .job-progress progress::-moz-progress-bar{background:var(--accent)}
 body[data-editor] .drag:after{background:#141619f5;border-color:var(--accent);border-radius:4px}
 @media(max-width:1200px){.studio-shortcuts{display:none}body[data-editor] .toolarea{justify-content:center}}
-@media(max-width:720px){body[data-editor] #bar{padding:10px 8px;gap:6px}body[data-editor] .screen{margin:8px}body[data-editor] .toolarea{height:45px;padding:0 6px}body[data-editor] #stage{height:calc(56vw + 120px)}body[data-editor] .topline{height:38px;padding-inline:10px}body[data-editor] .privacy{border:0;padding:0}body[data-editor] .tools button{padding-inline:9px}}
+@media(max-width:720px){body[data-editor] #bar{padding:10px 8px;gap:6px}body[data-editor] .screen{margin:8px}body[data-editor] .toolarea{height:45px;padding:0 6px;gap:7px}body[data-editor] #stage{height:calc(56vw + 120px)}body[data-editor] .topline{height:38px;padding-inline:10px}body[data-editor] .privacy{border:0;padding:0}body[data-editor] .tools button{padding-inline:9px}body[data-editor] .tools .auto span{display:none}body[data-editor] .preview-compare{padding-inline:8px}}
 /* Public pages */
 body.studio-site{margin:0;min-height:100vh;font:15px/1.65 var(--sans)}
 .studio-site .wrap{width:min(1200px,100%);margin:auto;padding-inline:32px}

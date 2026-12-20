@@ -66,7 +66,9 @@ def build_editor():
     page = ROOT / 'app.html'
     html = page.read_text(encoding='utf-8')
     if '<script type="module" src="app.js"></script>' in html:
-        return
+        if (ROOT / 'app.js').is_file():
+            return
+        raise RuntimeError('app.html references app.js, but the editor bundle is missing')
     script = re.search(r'<script type="module">(.*?)</script>', html, re.S).group(1)
     script = replace_once(script, "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js", './vendor/tesseract/tesseract.min.js')
     script = replace_once(script, "https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/+esm", './vendor/mediabunny/mediabunny.mjs')
@@ -97,7 +99,7 @@ def build_editor():
     script = replace_once(script, '</svg>RedactZoom</h1><div', '</svg>RedactZoom</h1></a><div')
     script = replace_once(script, "${btn('upload','upload',", "${btn('saveProject','download',L('Save project','حفظ المشروع'),'outline')}${btn('openProject','folder',L('Open project','فتح مشروع'),'outline')}${btn('upload','upload',")
     script = replace_once(script, "$('lang').onclick=", "$('saveProject').onclick=saveProjectFile;$('openProject').onclick=()=>$('projectPick').click();$('lang').onclick=")
-    script = replace_once(script, "const PROJECT_KEY='redactzoom-project-v1';", "const PROJECT_KEY='redactzoom-project-v1';let pendingProject=null,sourceInfo=null;")
+    script = replace_once(script, "const PROJECT_KEY='redactzoom-project-v1';", "const PROJECT_KEY='redactzoom-project-v1';let pendingProject=null,sourceInfo=null,projectImportVersion=0,exportDownloadURL=null;")
     script = re.sub(r' function persistProject\(\).*?\n', ' function persistProject(){if(booting||pendingProject)return;try{localStorage.setItem(PROJECT_KEY,JSON.stringify(projectData()))}catch{}}\n', script, count=1)
     script = re.sub(r' function recoverProject\(\).*?\n', " function recoverProject(){try{let d=validateProject(JSON.parse(localStorage.getItem(PROJECT_KEY)||'null'));if(!d)return false;if(!d.demo){pendingProject=d;notify(L('Saved project found. Upload the same video to restore edits.','يوجد مشروع محفوظ. ارفع نفس الفيديو لاستعادة التعديلات.'),10000);return false}applyProject(d);return true}catch{return false}}\n", script, count=1)
     extra = (ROOT / 'tools' / 'project-functions.js').read_text(encoding='utf-8')
