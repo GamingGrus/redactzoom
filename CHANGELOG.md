@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to RedactZoom are documented in this file.
+
+This project follows [Semantic Versioning](https://semver.org/). During pre-release development, versions use the `v0.X.Y` format.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Planned
+
+- Add a custom blocklist for user-defined sensitive terms.
+- Add finer timeline and keyframe controls for redaction timing.
+- Support 4K export.
+- Add installable PWA support with offline use.
+
+## [0.1.0] - 2026-12-20
+
+### Added
+
+- Browser-based video editing, OCR scanning, redaction, and export processed locally on the user's device.
+- Screen recording through browser sharing, plus MP4 and WebM export up to 1080p and 60 fps.
+- Local Tesseract.js OCR with eight bundled languages: English, Arabic, Simplified Chinese, Spanish, French, German, Russian, and Turkish.
+- Smart Presets that use regular expressions to find email addresses, phone numbers, API keys, and tokens in OCR results.
+- Manual redaction regions, timeline editing, and blur, pixelation, or solid black effects.
+- Before/After preview controls for reviewing redactions before export.
+- WebCodecs-based local export with a MediaRecorder fallback and visible progress tracking.
+- Saved editing, OCR, redaction-style, and export settings in browser storage, plus project save and reopen support.
+- `Space` for play/pause and `Ctrl+Z` / `Cmd+Z` for undo, with redo support.
