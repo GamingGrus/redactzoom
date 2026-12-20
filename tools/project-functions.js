@@ -1,4 +1,13 @@
 // Included in app.js by prepare-release.py. Projects contain edits, never media bytes.
+const OCR_LANGUAGES={
+ eng:['English','الإنجليزية'],ara:['Arabic','العربية'],chi_sim:['Chinese (Simplified)','الصينية المبسطة'],
+ spa:['Spanish','الإسبانية'],fra:['French','الفرنسية'],deu:['German','الألمانية'],rus:['Russian','الروسية'],tur:['Turkish','التركية']
+};
+function normalizeOCRLanguages(value){
+ if(typeof value!=='string'||value.length>100)return null;
+ const codes=value.split('+');
+ return codes.length&&codes.every(code=>Object.hasOwn(OCR_LANGUAGES,code))?[...new Set(codes)].join('+'):null;
+}
 function projectData(){return {version:1,demo,filename,source:sourceInfo,items,style,sel,rules,interval,ocrLang}}
 function validateProject(d){
  if(!d||d.version!==1||typeof d.demo!=='boolean'||!Array.isArray(d.items)||d.items.length>20000||!Array.isArray(d.rules)||d.rules.length>100)throw Error('Invalid project');
@@ -23,7 +32,7 @@ function validateProject(d){
  const cleanRules=d.rules.map(r=>{if(!r||typeof r.re!=='string'||r.re.length>2000)throw Error('Invalid rule');new RegExp(r.re);return {name:String(r.name||'Rule').slice(0,160),re:r.re,on:!!r.on,k:Number.isInteger(r.k)&&r.k>=0&&r.k<=100?r.k:10}});
  let source=null;
  if(d.source){let s=d.source;if(typeof s.name!=='string'||!finite(s.size,0,750*1024*1024)||!finite(s.duration,.001,3600))throw Error('Invalid source');source={name:s.name.slice(0,500),size:s.size,duration:s.duration,lastModified:Number(s.lastModified)||0};if(cleanItems.some(o=>o.b>s.duration+.1))throw Error('Item outside video')}
- return {version:1,demo:d.demo,filename:String(d.filename||'').slice(0,500),source,items:cleanItems,style:st,sel:cleanItems.some(o=>o.id===d.sel)?d.sel:null,rules:cleanRules,interval:[.25,.5,1,2,5].includes(d.interval)?d.interval:1,ocrLang:['eng','ara','eng+ara'].includes(d.ocrLang)?d.ocrLang:'eng'};
+  return {version:1,demo:d.demo,filename:String(d.filename||'').slice(0,500),source,items:cleanItems,style:st,sel:cleanItems.some(o=>o.id===d.sel)?d.sel:null,rules:cleanRules,interval:[.25,.5,1,2,5].includes(d.interval)?d.interval:1,ocrLang:normalizeOCRLanguages(d.ocrLang)||'eng'};
 }
 function applyProject(d){items=d.items;style=d.style;sel=d.sel;rules=d.rules;interval=d.interval;ocrLang=d.ocrLang;uid=Math.max(0,...items.map(o=>o.id));historyBack=[];future=[]}
 function restoreLinkedProject(){

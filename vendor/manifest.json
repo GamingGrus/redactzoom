@@ -70,5 +70,47 @@
     "source": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/ara@1.0.0/4.0.0_best_int/ara.traineddata.gz",
     "bytes": 1661906,
     "sha256": "f4746c44b02342dd5b3d4f0198000f47d7c49f1a229e63e0f436c0592dcd9639"
+  },
+  {
+    "file": "vendor/lang/chi_sim.traineddata.gz",
+    "source": "https://raw.githubusercontent.com/naptha/tessdata/806cd9adc8c6e8abc11c782db1818c990576bebc/4.0.0_fast/chi_sim.traineddata.gz",
+    "bytes": 1730011,
+    "sha256": "3aa140069a09796b8cb8d3ccd0c052e8ed67f20cddb24b70ffa3344b3b94346b"
+  },
+  {
+    "file": "vendor/lang/spa.traineddata.gz",
+    "source": "https://raw.githubusercontent.com/naptha/tessdata/806cd9adc8c6e8abc11c782db1818c990576bebc/4.0.0_fast/spa.traineddata.gz",
+    "bytes": 1137561,
+    "sha256": "8db1167a8c9bb015ac8e97278384c3b07dfa9bc8271569beea071d9e296b4487"
+  },
+  {
+    "file": "vendor/lang/fra.traineddata.gz",
+    "source": "https://raw.githubusercontent.com/naptha/tessdata/806cd9adc8c6e8abc11c782db1818c990576bebc/4.0.0_fast/fra.traineddata.gz",
+    "bytes": 609363,
+    "sha256": "9800c70d1db21689e1ee91b5c81fe4c822120fa92cf5f0dab0d2b81b616fd468"
+  },
+  {
+    "file": "vendor/lang/deu.traineddata.gz",
+    "source": "https://raw.githubusercontent.com/naptha/tessdata/806cd9adc8c6e8abc11c782db1818c990576bebc/4.0.0_fast/deu.traineddata.gz",
+    "bytes": 854318,
+    "sha256": "acb48fa5d63b5088b6299bda4a700d86e97bb9421253be8fc4af8ea2d8247740"
+  },
+  {
+    "file": "vendor/lang/rus.traineddata.gz",
+    "source": "https://raw.githubusercontent.com/naptha/tessdata/806cd9adc8c6e8abc11c782db1818c990576bebc/4.0.0_fast/rus.traineddata.gz",
+    "bytes": 1622027,
+    "sha256": "56703dfb466e5d3bac7a5758ab479c5c8a173eb419a146fd934d11406b4bccf3"
+  },
+  {
+    "file": "vendor/lang/tur.traineddata.gz",
+    "source": "https://raw.githubusercontent.com/naptha/tessdata/806cd9adc8c6e8abc11c782db1818c990576bebc/4.0.0_fast/tur.traineddata.gz",
+    "bytes": 2031682,
+    "sha256": "9e60b54f226a708cddb15b64521abb2d77f06072b2f7d4be5bb9c7638eb4e4b5"
+  },
+  {
+    "file": "vendor/lang/LICENSE",
+    "source": "https://raw.githubusercontent.com/naptha/tessdata/806cd9adc8c6e8abc11c782db1818c990576bebc/LICENSE",
+    "bytes": 11357,
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
   }
 ]

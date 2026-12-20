@@ -1,6 +1,15 @@
 
 'use strict';
 // Included in app.js by prepare-release.py. Projects contain edits, never media bytes.
+const OCR_LANGUAGES={
+ eng:['English','الإنجليزية'],ara:['Arabic','العربية'],chi_sim:['Chinese (Simplified)','الصينية المبسطة'],
+ spa:['Spanish','الإسبانية'],fra:['French','الفرنسية'],deu:['German','الألمانية'],rus:['Russian','الروسية'],tur:['Turkish','التركية']
+};
+function normalizeOCRLanguages(value){
+ if(typeof value!=='string'||value.length>100)return null;
+ const codes=value.split('+');
+ return codes.length&&codes.every(code=>Object.hasOwn(OCR_LANGUAGES,code))?[...new Set(codes)].join('+'):null;
+}
 function projectData(){return {version:1,demo,filename,source:sourceInfo,items,style,sel,rules,interval,ocrLang}}
 function validateProject(d){
  if(!d||d.version!==1||typeof d.demo!=='boolean'||!Array.isArray(d.items)||d.items.length>20000||!Array.isArray(d.rules)||d.rules.length>100)throw Error('Invalid project');
@@ -25,7 +34,7 @@ function validateProject(d){
  const cleanRules=d.rules.map(r=>{if(!r||typeof r.re!=='string'||r.re.length>2000)throw Error('Invalid rule');new RegExp(r.re);return {name:String(r.name||'Rule').slice(0,160),re:r.re,on:!!r.on,k:Number.isInteger(r.k)&&r.k>=0&&r.k<=100?r.k:10}});
  let source=null;
  if(d.source){let s=d.source;if(typeof s.name!=='string'||!finite(s.size,0,750*1024*1024)||!finite(s.duration,.001,3600))throw Error('Invalid source');source={name:s.name.slice(0,500),size:s.size,duration:s.duration,lastModified:Number(s.lastModified)||0};if(cleanItems.some(o=>o.b>s.duration+.1))throw Error('Item outside video')}
- return {version:1,demo:d.demo,filename:String(d.filename||'').slice(0,500),source,items:cleanItems,style:st,sel:cleanItems.some(o=>o.id===d.sel)?d.sel:null,rules:cleanRules,interval:[.25,.5,1,2,5].includes(d.interval)?d.interval:1,ocrLang:['eng','ara','eng+ara'].includes(d.ocrLang)?d.ocrLang:'eng'};
+  return {version:1,demo:d.demo,filename:String(d.filename||'').slice(0,500),source,items:cleanItems,style:st,sel:cleanItems.some(o=>o.id===d.sel)?d.sel:null,rules:cleanRules,interval:[.25,.5,1,2,5].includes(d.interval)?d.interval:1,ocrLang:normalizeOCRLanguages(d.ocrLang)||'eng'};
 }
 function applyProject(d){items=d.items;style=d.style;sel=d.sel;rules=d.rules;interval=d.interval;ocrLang=d.ocrLang;uid=Math.max(0,...items.map(o=>o.id));historyBack=[];future=[]}
 function restoreLinkedProject(){
@@ -60,6 +69,22 @@ const canvas=(w=W,h=H)=>Object.assign(document.createElement('canvas'),{width:w,
 const L=(en,arab)=>ar?arab:en, fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${(Math.floor((n%60)*10+.0001)/10).toFixed(1).padStart(4,'0')}`, notify=(s,ms=3900)=>{clearTimeout(toastTimer);$('toast').textContent=s;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,ms)},get=()=>items.find(o=>o.id===sel),add=o=>{o.id=++uid;items.push(o);return o},active=(o,n)=>o.a<=n&&o.b>n, now=()=>Math.min(t,duration-.00001);
 let style={bg:'mesh',color:'#273757',pad:0,radius:10,shadow:true,water:false,spring:18,effect:'blur',intensity:14};
 const PREFERENCES_KEY='redactzoom-preferences-v1';
+function ocrLanguageLabel(value){return value.split('+').map(code=>L(...OCR_LANGUAGES[code])).join(' + ')}
+function ocrLanguagePicker(){
+ const fieldset=$('ocrLanguageTemplate').content.firstElementChild.cloneNode(true);
+ fieldset.querySelector('legend').textContent=L('OCR languages','لغات OCR');
+ fieldset.querySelector('p').textContent=L('Choose one or more languages. Fewer languages scan faster.','اختر لغة أو أكثر. اختيار لغات أقل يسرّع الفحص.');
+ fieldset.querySelector('.ocr-language-options').innerHTML=Object.entries(OCR_LANGUAGES).map(([code,names])=>`<label><input type="checkbox" name="ocrLanguage" value="${code}" ${ocrLang.split('+').includes(code)?'checked':''}>${L(...names)}</label>`).join('');
+ return fieldset.outerHTML;
+}
+function bindOCRLanguages(){
+ const controls=[...$('panel').querySelectorAll('[name="ocrLanguage"]')];
+ for(const control of controls)control.onchange=()=>{
+  const value=normalizeOCRLanguages(controls.filter(el=>el.checked).map(el=>el.value).join('+'));
+  if(!value){control.checked=true;notify(L('Select at least one OCR language.','اختر لغة واحدة على الأقل للقراءة.'));return}
+  ocrLang=value;persistPreferences();persistProject();
+ };
+}
 function persistPreferences(){
  try{localStorage.setItem(PREFERENCES_KEY,JSON.stringify({version:1,effect:style.effect,intensity:style.intensity,ocrLang}))}catch{}
 }
@@ -69,7 +94,7 @@ function restorePreferences(){
   if(!p||p.version!==1)return;
   if(['black','blur','pixel'].includes(p.effect))style.effect=p.effect;
   if(typeof p.intensity==='number'&&Number.isFinite(p.intensity)&&p.intensity>=6&&p.intensity<=40)style.intensity=p.intensity;
-  if(['eng','ara','eng+ara'].includes(p.ocrLang))ocrLang=p.ocrLang;
+  const savedLanguages=normalizeOCRLanguages(p.ocrLang);if(savedLanguages)ocrLang=savedLanguages;
  }catch{}
 }
 const defs=[['OpenAI API Key',/sk-[a-zA-Z0-9_-]{20,}/],['Google API Key',/AIza[0-9A-Za-z_-]{20,}/],['Groq API Key',/gsk_[0-9A-Za-z]{20,}/],['GitHub Token',/gh[pousr]_[0-9A-Za-z]{20,}/],['AWS Access Key',/AKIA[0-9A-Z]{16}/],['Stripe Key',/[sp]k_live_[0-9a-zA-Z]{16,}/],['Environment Secret',/(?:API_KEY|SECRET(?:_ACCESS_KEY)?|TOKEN|PASSWORD)\s*=\s*['"]?[^\s'"]{8,}/],['JWT Token',/eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/],['Email Address',/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/],['IPv4 Address',/\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/]];
@@ -100,7 +125,13 @@ function brand(k){let color=['#3cddb5','#62a7ff','#ff814e','#e1e5ef','#ffae42','
 const toggle=(id,on)=>`<input type="checkbox" class="switch" id="${id}" ${on?'checked':''}>`,bool=(k,name,val)=>`<label class="field">${name}${toggle(k,val)}</label>`,field=(k,name,v,min,max,step=1,type='range')=>`<label class="field">${name} <input id="${k}" type="${type}" value="${v}" min="${min}" max="${max}" step="${step}"></label>`,choose=(k,name,v,opts)=>`<label class="field">${name}<select id="${k}">${Object.entries(opts).map(([a,b])=>`<option value="${a}" ${v==a?'selected':''}>${b}</option>`).join('')}</select></label>`;
  function panel(){let p=$('panel'),o=get(),effects={blur:L('Heavy Blur','تمويه قوي'),pixel:L('Pixelate','بكسلة'),black:L('Solid Black','أسود صلب')};$('tabs').innerHTML=[['shield',L('Secrets','الأسرار')],['rules',L('Rules','القواعد')],['style',L('Style','النمط')],['item',L('Item','العنصر')]].map(([ic,n],i)=>btn('tab'+i,ic,n,tab===i?'active':'')).join('');for(let i=0;i<4;i++){let el=$('tab'+i);el.setAttribute('role','tab');el.setAttribute('aria-selected',String(tab===i));el.setAttribute('aria-controls','panel');el.onclick=()=>{tab=i;p.scrollTop=0;panel()}}
  if(tab===0){let list=items.filter(d=>d.kind==='s').sort((a,b)=>a.a-b.a);p.innerHTML=`<div class="spread"><div class="row"><h2>${L('Secrets Found','الأسرار المكتشفة')}</h2><span class="count">${list.length}</span></div><label class="row">${L('Blur All','حجب الكل')}${toggle('all',list.length&&list.every(o=>o.on))}</label></div><div class="source">${I('database')}${demo?L('Demo Text Index','فهرس النص التجريبي'):'Tesseract OCR'}</div>`+(list.length?list.map(d=>`<div class="card ${d.id===sel?'chosen':''}" data-id="${d.id}">${brand(d.k)}<div class="spacer" style="min-width:0"><strong>${esc(d.name)}</strong><small>${I('clock')}${fmt(d.a)} <span>·</span><span class="confidence">${d.auto?d.conf+'%':L('Manual','يدوي')}</span></small></div>${btn('jump'+d.id,'jump','','icon',L('Jump to','انتقال'))}<input aria-label="${esc(d.name)}" type="checkbox" ${d.on?'checked':''}></div>`).join(''):`<div class="empty">${I('scan')}<h3>${L('No detections yet','لا توجد نتائج')}</h3><p>${L('Scan this video or draw a redaction manually.','افحص الفيديو أو أضف حجباً يدوياً.')}</p>${btn('start','scan',L('Scan Secrets','فحص الأسرار'),'primary')}</div>`);if($('start'))$('start').onclick=scan;$('all').onchange=e=>{save();list.forEach(d=>d.on=e.target.checked);refresh()};for(let card of p.querySelectorAll('.card')){let d=list.find(x=>x.id==card.dataset.id);card.onclick=e=>{if(e.target.tagName==='INPUT')return;sel=d.id;if(!e.target.closest('button'))tab=3;seek(d.a+.01);refresh()};card.querySelector('input').onchange=e=>{save();d.on=e.target.checked;refresh()}}}
-  if(tab===1){p.innerHTML=`<div class="spread"><h2>${L('Custom Rules','قواعد مخصصة')}</h2>${btn('newRule','plus',L('Add rule','إضافة'),'outline')}</div>${choose('interval',L('Scan interval','فاصل الفحص'),interval,{'.25':'0.25 s','.5':'0.5 s',1:'1 s',2:'2 s',5:'5 s'})}${choose('ocrLang',L('OCR language','لغة OCR'),ocrLang,{eng:L('English','الإنجليزية'),ara:L('Arabic','العربية'),'eng+ara':L('English + Arabic','الإنجليزية + العربية')})}<p>${L('Edit regular expressions, then run Scan Secrets.','عدّل التعبيرات النمطية ثم أعد الفحص.')}</p>`+rules.map((r,i)=>`<div class="rule"><div class="spread">${r.k>=10?`<input aria-label="Rule name" type="text" id="name${i}" value="${esc(r.name)}">${btn('rm'+i,'trash','','icon')}`:`<label for="check${i}">${esc(r.name)}</label>`}${toggle('check'+i,r.on)}</div><input id="regex${i}" type="text" dir="ltr" aria-label="Regex" value="${esc(r.re)}"></div>`).join('');$('newRule').onclick=()=>{rules.unshift({k:10,on:true,name:'Custom token',re:'internal_[A-Za-z0-9]{8,}'});panel();$('name0').select();persistProject()};$('interval').onchange=e=>{interval=+e.target.value;persistProject()};$('ocrLang').onchange=e=>{ocrLang=e.target.value;persistPreferences();persistProject()};rules.forEach((r,i)=>{$('check'+i).onchange=e=>{r.on=e.target.checked;persistProject()};$('regex'+i).oninput=e=>{r.re=e.target.value;try{new RegExp(r.re);e.target.style.borderColor=''}catch{e.target.style.borderColor='#ef4444'}persistProject()};if(r.k>=10){$('name'+i).oninput=e=>{r.name=e.target.value;persistProject()};$('rm'+i).onclick=()=>{rules.splice(i,1);panel();persistProject()}}})}
+ if(tab===1){
+  p.innerHTML=`<div class="spread"><h2>${L('Custom Rules','قواعد مخصصة')}</h2>${btn('newRule','plus',L('Add rule','إضافة'),'outline')}</div>${choose('interval',L('Scan interval','فاصل الفحص'),interval,{'.25':'0.25 s','.5':'0.5 s',1:'1 s',2:'2 s',5:'5 s'})}${ocrLanguagePicker()}<p>${L('Edit regular expressions, then run Scan Secrets.','عدّل التعبيرات النمطية ثم أعد الفحص.')}</p>`+rules.map((r,i)=>`<div class="rule"><div class="spread">${r.k>=10?`<input aria-label="Rule name" type="text" id="name${i}" value="${esc(r.name)}">${btn('rm'+i,'trash','','icon')}`:`<label for="check${i}">${esc(r.name)}</label>`}${toggle('check'+i,r.on)}</div><input id="regex${i}" type="text" dir="ltr" aria-label="Regex" value="${esc(r.re)}"></div>`).join('');
+  bindOCRLanguages();
+  $('newRule').onclick=()=>{rules.unshift({k:10,on:true,name:'Custom token',re:'internal_[A-Za-z0-9]{8,}'});panel();$('name0').select();persistProject()};
+  $('interval').onchange=e=>{interval=+e.target.value;persistProject()};
+  rules.forEach((r,i)=>{$('check'+i).onchange=e=>{r.on=e.target.checked;persistProject()};$('regex'+i).oninput=e=>{r.re=e.target.value;try{new RegExp(r.re);e.target.style.borderColor=''}catch{e.target.style.borderColor='#ef4444'}persistProject()};if(r.k>=10){$('name'+i).oninput=e=>{r.name=e.target.value;persistProject()};$('rm'+i).onclick=()=>{rules.splice(i,1);panel();persistProject()}}});
+ }
 if(tab===2){p.innerHTML=`<h2>${L('Frame Style','نمط الإطار')}</h2>`+choose('bg',L('Background','الخلفية'),style.bg,{mesh:L('Dark Mesh','شبكة داكنة'),grid:L('Cyber Grid','شبكة رقمية'),slate:L('Slate Gradient','تدرج رمادي'),black:L('Solid Black','أسود'),color:L('Custom color','لون مخصص')})+`<label class="field" ${style.bg==='color'?'':'hidden'}>${L('Custom color','اللون')}<input id="color" type="color" value="${style.color}"></label>`+field('pad',L('Padding','الحشو'),style.pad,0,145)+field('radius',L('Corners','الزوايا'),style.radius,0,80)+bool('shadow',L('Drop shadow','ظل'),style.shadow)+bool('water',L('Watermark','علامة مائية'),style.water)+field('spring',L('Spring speed','سرعة التكبير'),style.spring,7,32)+choose('effect',L('Redaction','الحجب'),style.effect,effects)+field('intensity',L('Intensity','الشدة'),style.intensity,6,40);bind(style,Object.keys(style))}
 if(tab===3){if(!o){p.innerHTML=`<div class="empty">${I('item')}<h2>${L('No item selected','لم يتم تحديد عنصر')}</h2><p>${L('Select a span on the timeline or an overlay in the preview.','حدد عنصراً من المخطط الزمني أو المعاينة.')}</p></div>`;return}p.innerHTML=`<h2>${esc(o.name||L('Callout','تعليق'))}</h2>`+field('a',L('Start (s)','البداية'),+o.a.toFixed(3),0,duration,.01,'number')+field('b',L('End (s)','النهاية'),+o.b.toFixed(3),0,duration,.01,'number')+(o.kind==='z'?field('scale',L('Zoom scale','التكبير'),o.scale,1,3,.1,'number')+field('x',L('Focus X','س'),o.x,0,W)+field('y',L('Focus Y','ص'),o.y,0,H):o.kind==='s'?bool('on',L('Enabled','مفعّل'),o.on)+choose('effect',L('Effect','التأثير'),o.effect,effects)+field('intensity',L('Intensity','الشدة'),o.intensity,6,40):`<textarea id="text" dir="auto" maxlength="120" rows="3">${esc(o.text)}</textarea>`+bool('arrow',L('Arrow','سهم'),o.arrow))+btn('delete','trash',L('Delete item','حذف العنصر'),'outline full danger');bind(o,['a','b','scale','x','y','on','effect','intensity','text','arrow']);$('delete').onclick=remove}
 }
@@ -173,7 +204,39 @@ function once(el,name){return timeout(new Promise((res,rej)=>{function clear(){e
 $('pick').onchange=e=>{fileLoad(e.target.files[0]);e.target.value=''};window.ondragover=e=>{e.preventDefault();if(!busy)document.body.classList.add('drag')};window.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drag')};window.ondrop=e=>{e.preventDefault();document.body.classList.remove('drag');fileLoad(e.dataTransfer.files[0])};
 async function record(){if(busy)return;if(rec){rec.stop();return}pause();let stream;try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true});let parts=[],recordedBytes=0,r=rec=new MediaRecorder(stream);r.ondataavailable=e=>{if(e.data.size){parts.push(e.data);recordedBytes+=e.data.size;if(recordedBytes>740*1024*1024&&r.state==='recording')r.stop()}};let recordingTimer;r.onerror=()=>{clearTimeout(recordingTimer);stream.getTracks().forEach(t=>t.stop());rec=null;chrome();notify(L('Screen recording failed.','فشل تسجيل الشاشة.'))};r.onstop=()=>{clearTimeout(recordingTimer);stream.getTracks().forEach(t=>t.stop());rec=null;chrome();fileLoad(new File(parts,'Screen recording.'+(r.mimeType.includes('mp4')?'mp4':'webm'),{type:r.mimeType}))};stream.getVideoTracks()[0].onended=()=>{if(r.state==='recording')r.stop()};r.start(500);recordingTimer=setTimeout(()=>{if(r.state==='recording')r.stop()},3599*1000);chrome()}catch{stream?.getTracks().forEach(t=>t.stop());rec=null;notify(L('Screen sharing was denied or blocked by this preview sandbox. Upload a video or use Demo Studio instead.','منع المتصفح أو إطار المعاينة مشاركة الشاشة. ارفع فيديو أو استخدم الاستوديو التجريبي.'),6500)}}
 async function frameAt(v,n){n=Math.max(0,Math.min(n,duration-.001));if(Math.abs(v.currentTime-n)<.0001&&v.readyState>=2&&!v.seeking)return;let done=once(v,'seeked');v.currentTime=n;await done}
-async function createOCRWorker(j,language,options){let abandoned=false;const pending=Tesseract.createWorker(language,1,options);pending.then(worker=>{if(abandoned||j.stop)worker.terminate()}).catch(()=>{});try{return await timeout(pending,60000,j.controller.signal)}catch(error){abandoned=true;throw error}}
+async function createOCRWorker(j,language,options){
+ let abandoned=false,rejectWorker;
+ const failed=new Promise((_,reject)=>{rejectWorker=reject});
+ // Tesseract.js 5 can leave createWorker pending after a language initialization
+ // error. Route its error callback into the same handled promise as startup.
+ const pending=Tesseract.createWorker(language,1,{...options,errorHandler:error=>rejectWorker(Error(String(error)))});
+ pending.then(worker=>{if(abandoned||j.stop)worker.terminate()}).catch(()=>{});
+ try{return await timeout(Promise.race([pending,failed]),60000,j.controller.signal)}catch(error){abandoned=true;throw error}
+}
+
+async function verifyOCRLanguages(j,codes){
+ const signal=j.controller.signal;
+ const manifest=await timeout(fetch('./vendor/manifest.json',{signal,cache:'no-cache'}).then(response=>{
+  if(!response.ok)throw Error('Language manifest unavailable');return response.json();
+ }),60000,signal);
+ if(!Array.isArray(manifest))throw Error('Invalid language manifest');
+ for(let i=0;i<codes.length;i++){
+  const code=codes[i],file=`vendor/lang/${code}.traineddata.gz`;
+  progress(j,i/codes.length,L('Checking language file','التحقق من ملف اللغة')+' · '+ocrLanguageLabel(code));
+  try{
+   const entry=manifest.find(asset=>asset.file===file);
+   if(!entry||!Number.isInteger(entry.bytes)||entry.bytes<=0||entry.bytes>25*1024*1024||!/^[a-f0-9]{64}$/.test(entry.sha256))throw Error('Invalid language manifest entry');
+   const data=await timeout(fetch('./'+file,{signal}).then(response=>{
+    if(!response.ok)throw Error('Language file unavailable');return response.arrayBuffer();
+   }),60000,signal);
+   check(j);
+   if(data.byteLength!==entry.bytes)throw Error('Incomplete language file');
+   const digest=await crypto.subtle.digest('SHA-256',data);check(j);
+   const hash=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+   if(hash!==entry.sha256)throw Error('Corrupt language file');
+  }catch(error){throw Object.assign(Error('Local OCR language unavailable'),{ocrLanguage:code})}
+ }
+}
 
 // Browser recordings can omit duration and seek indexes. Rebuild only the container;
 // retain every media track and compressed packet without transcoding.
@@ -215,11 +278,12 @@ async function scan(){
  try{
   if(demo){found=indexScan();progress(j,1,L('Reading indexed frames…','قراءة الإطارات المفهرسة…'));await wait(240)}
   else{
-   const language={eng:L('English','الإنجليزية'),ara:L('Arabic','العربية'),'eng+ara':L('English + Arabic','الإنجليزية + العربية')}[ocrLang];
+   const language=ocrLanguageLabel(ocrLang);
    j.ocr={language,frame:-1,total:Math.ceil(duration/interval)};
+   await verifyOCRLanguages(j,ocrLang.split('+'));check(j);
    progress(j,null,L('Loading local OCR engine','تحميل محرك القراءة المحلي')+' · '+language);
    await ocrScript(j);check(j);
-   const worker=await createOCRWorker(j,ocrLang,{workerPath:'./vendor/tesseract/worker.min.js',corePath:'./vendor/core',langPath:'./vendor/lang',workerBlobURL:false,logger:m=>ocrProgress(j,m)});
+   const worker=await createOCRWorker(j,ocrLang,{workerPath:'./vendor/tesseract/worker.min.js',corePath:'./vendor/core',langPath:'./vendor/lang',workerBlobURL:false,cacheMethod:'none',logger:m=>ocrProgress(j,m)});
    if(j.stop){worker.terminate();return}j.worker=worker;
    let q=videoBox(),w=Math.min(1600,video.videoWidth),h=Math.round(w*video.videoHeight/video.videoWidth),copy=canvas(w,h),m=copy.getContext('2d'),total=j.ocr.total;
    for(let i=0;i<total;i++){
@@ -249,7 +313,12 @@ async function scan(){
   }
   check(j);save();items=items.filter(o=>o.kind!=='s'||!o.auto);found.forEach(add);tab=0;sel=null;
   notify(L(`${found.length} secrets found · Review redactions before export.`,`تم العثور على ${found.length} من الأسرار. راجع الحجب قبل التصدير.`));
- }catch(e){if(!j.stop)notify(L('OCR failed. Check that the local engine files loaded, or draw redactions manually.','تعذرت القراءة. تحقق من تحميل ملفات المحرك المحلية أو أضف الحجب يدوياً.'),6000)}
+ }catch(e){if(!j.stop){
+  const language=e.ocrLanguage?ocrLanguageLabel(e.ocrLanguage):j.ocr?.language||ocrLanguageLabel(ocrLang);
+  notify(e.ocrLanguage
+   ?L(`Cannot load ${language}: its local language file is missing, incomplete or corrupt. Reload and retry, or choose another language in Rules.`,`تعذر تحميل ${language}: ملف اللغة المحلي مفقود أو غير مكتمل أو تالف. أعد تحميل الصفحة وحاول مجددًا، أو اختر لغة أخرى من القواعد.`)
+   :L(`OCR failed for ${language}. Local engine or language files could not be loaded or processed. Reload and retry, or choose another language in Rules.`,`فشلت القراءة للغات ${language}. تعذر تحميل أو معالجة ملفات المحرك أو اللغات المحلية. أعد تحميل الصفحة وحاول مجددًا، أو اختر لغة أخرى من القواعد.`),12000);
+ }}
  finally{j.worker?.terminate().catch(()=>{});finish(j)}
 }
  function outputName(ext){let base=(filename||'RedactZoom').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]+/g,'_').trim()||'RedactZoom';return `${base}-redacted.${ext}`}

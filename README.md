@@ -9,7 +9,7 @@ From this folder, run `python -m http.server 8765 --bind 127.0.0.1`, then open `
 ## Usage
 
 1. Open the editor and upload a browser-supported MP4 or WebM file, up to 750 MiB and 60 minutes. These limits do not guarantee performance on every device.
-2. In Rules, choose English, Arabic, or both languages, and select a scan interval. Detecting specific Arabic text requires suitable rules; the default rules target API keys, tokens, email addresses, and IP addresses.
+2. In Rules, choose one or more OCR languages: English, Arabic, Simplified Chinese, Spanish, French, German, Russian, or Turkish. Select a scan interval; fewer languages generally scan faster. Language choices and default redaction style/intensity are saved locally when browser storage is available. Detecting specific text requires suitable rules; the default rules target API keys, tokens, email addresses, and IP addresses.
 3. Run Scan Secrets and review the redaction regions and their timing. Add manual redactions as needed.
 4. Export the video. Solid Black is enabled by default in the export dialog. Blur and Pixelate remain available in the editor preview.
 5. Exporting with audio uses local frame processing through WebCodecs when available. A recording fallback runs in real time and requires the tab to remain visible. An explicit message appears if the export contains no audio.
@@ -25,7 +25,8 @@ Autosave keeps your edits in the browser. After reloading, select the same video
 - Vercel: Import the files, select Other, leave the Build Command empty, and use the project root as the output directory.
 - HTTPS is included with the hosting provider's address. Connect your own domain later through the provider's settings.
 - `_headers` and `vercel.json` configure security policies for resource loading. No API keys or database are required.
-- The OCR and export libraries, along with the Arabic and English language models, are included in `vendor`. The application does not require an external CDN at runtime. It is not a fully offline application; no service worker is included.
+- The OCR and export libraries and all eight language models are included in `vendor`. The application does not require an external CDN at runtime. It is not a fully offline application; no service worker is included.
+- `_headers` caches all `/vendor/*` files, including `.traineddata.gz`, for one year. Change asset URLs when replacing a cached model. Each bundled model is below the 25 MiB per-file limit for Cloudflare Workers Static Assets and Pages.
 - No placeholder contact email is provided. Add your actual contact details and the relevant hosting privacy information before promoting the site publicly. This package does not create a hosting account, register a domain, or publish the site automatically.
 
 ## Release Limitations
@@ -39,3 +40,7 @@ Autosave keeps your edits in the browser. After reloading, select the same video
 ## Maintenance
 
 `app.js` contains the distributed editor code. `tools/prepare-release.py` uses Python to download pinned library versions and prepare the initial build. After that build exists, edit `app.js` directly. `vendor/manifest.json` records dependency sources, file sizes, and checksums. License files are stored alongside the libraries; see `THIRD_PARTY.md`.
+
+The six additional languages use the official Tesseract.js `4.0.0_fast` distribution of `tessdata_fast`, pinned to a Git revision in the release script. English and Arabic retain their existing `4.0.0_best_int` models. Run `python tools/prepare-release.py` to restore missing bundled assets and regenerate the manifest; it validates gzip data and rejects files above 25 MiB.
+
+Before an OCR scan, the browser checks the selected same-origin language files against the sizes and SHA-256 checksums in `vendor/manifest.json`. Tesseract uses the HTTP-cached files directly instead of a separate IndexedDB language cache. A missing, truncated, or changed model stops the scan with a language-specific message and keeps existing redactions. Restore the correct file and manifest, or select another language in Rules, then retry. OCR language combinations are also preserved in saved project JSON files.

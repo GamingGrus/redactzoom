@@ -6,6 +6,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import urllib.request
 import hashlib
+import gzip
 import json
 import re
 
@@ -25,6 +26,13 @@ for variant in ['lstm', 'simd-lstm']:
 for lang in ['eng', 'ara']:
     ASSETS[f'lang/{lang}.traineddata.gz'] = f'https://cdn.jsdelivr.net/npm/@tesseract.js-data/{lang}@1.0.0/4.0.0_best_int/{lang}.traineddata.gz'
 
+# Official Tesseract.js distribution of tessdata_fast (LSTM-only).
+FAST_REVISION = '806cd9adc8c6e8abc11c782db1818c990576bebc'
+FAST_SOURCE = f'https://raw.githubusercontent.com/naptha/tessdata/{FAST_REVISION}'
+for lang in ['chi_sim', 'spa', 'fra', 'deu', 'rus', 'tur']:
+    ASSETS[f'lang/{lang}.traineddata.gz'] = f'{FAST_SOURCE}/4.0.0_fast/{lang}.traineddata.gz'
+ASSETS['lang/LICENSE'] = f'{FAST_SOURCE}/LICENSE'
+
 
 def fetch_asset(pair):
     name, url = pair
@@ -33,10 +41,18 @@ def fetch_asset(pair):
     if not destination.exists():
         with urllib.request.urlopen(url, timeout=120) as response:
             data = response.read()
+        if name.endswith('.traineddata.gz'):
+            if len(gzip.decompress(data)) < 100000:
+                raise RuntimeError('Invalid language data: ' + name)
         destination.write_bytes(data)
     data = destination.read_bytes()
     if not data:
         raise RuntimeError('Empty dependency: ' + name)
+    if name.endswith('.traineddata.gz'):
+        if len(gzip.decompress(data)) < 100000:
+            raise RuntimeError('Invalid language data: ' + name)
+    if len(data) > 25 * 1024 * 1024:
+        raise RuntimeError('Asset exceeds Cloudflare 25 MiB limit: ' + name)
     return {'file': 'vendor/' + name, 'source': url, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
 
 
