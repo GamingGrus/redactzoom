@@ -28,22 +28,22 @@ Add Zoom||添加缩放|Añadir zoom|Ajouter un zoom|Zoom hinzufügen|Добав�
 Redact||遮挡|Ocultar|Masquer|Verdecken|Скрыть|Gizle
 Callout||标注|Anotación|Annotation|Anmerkung|Выноска|Açıklama
 Auto Zoom||自动缩放|Zoom automático|Zoom automatique|Automatischer Zoom|Автоприближение|Otomatik yakınlaştırma
-Undo||撤销|Deshacer|Annuler|Rückgängig|Отменить|Geri al
+Undo|تراجع|撤销|Deshacer|Annuler|Rückgängig|Отменить|Geri al
 Redo||重做|Rehacer|Rétablir|Wiederholen|Повторить|Yinele
 Toggle audio||切换声音|Activar o silenciar audio|Activer ou couper le son|Ton ein-/ausschalten|Включить или выключить звук|Sesi aç/kapat
 Beginning||开头|Inicio|Début|Anfang|Начало|Başlangıç
-Play / Pause||播放 / 暂停|Reproducir / Pausar|Lecture / Pause|Wiedergabe / Pause|Воспроизвести / Пауза|Oynat / Duraklat
+Play / Pause|تشغيل / إيقاف|播放 / 暂停|Reproducir / Pausar|Lecture / Pause|Wiedergabe / Pause|Воспроизвести / Пауза|Oynat / Duraklat
 End||结尾|Final|Fin|Ende|Конец|Son
 Fit timeline||适应时间轴|Ajustar línea de tiempo|Ajuster la chronologie|Zeitleiste einpassen|Вписать шкалу времени|Zaman çizelgesini sığdır
 Video||视频|Vídeo|Vidéo|Video|Видео|Video
 Zoom||缩放|Zoom|Zoom|Zoom|Приближение|Yakınlaştırma
-Redactions||遮挡区域|Áreas ocultas|Zones masquées|Verdeckungen|Скрытые области|Gizlenen alanlar
+Redactions|حجب|遮挡区域|Áreas ocultas|Zones masquées|Verdeckungen|Скрытые области|Gizlenen alanlar
 Callouts||标注|Anotaciones|Annotations|Anmerkungen|Выноски|Açıklamalar
 Drag a rectangle over the video||在视频上拖出一个矩形|Dibuja un rectángulo sobre el vídeo|Tracez un rectangle sur la vidéo|Ziehe ein Rechteck über das Video|Нарисуйте прямоугольник на видео|Videonun üzerinde bir dikdörtgen çizin
 Click the preview to place it||点击预览以放置|Haz clic en la vista previa para colocarlo|Cliquez sur l’aperçu pour le placer|Zum Platzieren auf die Vorschau klicken|Нажмите на предпросмотр, чтобы разместить|Yerleştirmek için önizlemeye tıklayın
 Heavy Blur||强模糊|Desenfoque intenso|Flou prononcé|Starke Unschärfe|Сильное размытие|Yoğun bulanıklık
 Pixelate||像素化|Pixelar|Pixelliser|Verpixeln|Пикселизация|Pikselleştir
-Solid Black||纯黑遮挡|Negro sólido|Noir opaque|Schwarz abdecken|Сплошной чёрный|Düz siyah
+Solid Black|أسود صلب|纯黑遮挡|Negro sólido|Noir opaque|Schwarz abdecken|Сплошной чёрный|Düz siyah
 Secrets||敏感信息|Datos sensibles|Données sensibles|Vertrauliche Daten|Конфиденциальные данные|Hassas veriler
 Rules||规则|Reglas|Règles|Regeln|Правила|Kurallar
 Style||样式|Estilo|Style|Stil|Стиль|Stil

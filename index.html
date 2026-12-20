@@ -3,37 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="RedactZoom is a free video redaction editor with 100% local processing in your browser. Hide sensitive information in screen recordings. No login required.">
+  <meta name="description" content="Redact API keys, email addresses and other sensitive text in screen recordings. Edit and export locally in your browser. No login.">
   <link rel="canonical" href="https://redactzoom.gaminggrus.workers.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="RedactZoom">
-  <meta property="og:title" content="RedactZoom — Free Local Video Redaction, No Login">
-  <meta property="og:description" content="Redact sensitive information for free with 100% local video processing in your browser. Your video stays on your device. No login required.">
+  <meta property="og:title" content="RedactZoom — Local video redaction">
+  <meta property="og:description" content="Open a recording. Find sensitive text. Review your masks and export a new copy. Your video stays on your device.">
   <meta property="og:url" content="https://redactzoom.gaminggrus.workers.dev/">
-  <meta name="theme-color" content="#0b0d10">
-  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <meta name="theme-color" content="#0c0d0f">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title data-i18n="home.title">RedactZoom — حماية تسجيلات الشاشة</title>
   <link rel="stylesheet" href="i18n.css">
-  <style>
-    :root{color-scheme:dark;--bg:#0b0d10;--panel:#13161c;--line:#272c36;--muted:#9aa4b6;--blue:#438eff;--green:#41dfaa}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% 12%,#17376c 0,#0b0d10 38%),var(--bg);color:#edf1fa;font-family:Inter,Arial,sans-serif;min-height:100vh}a{color:inherit;text-decoration:none}.wrap{max-width:1120px;margin:auto;padding:0 24px}header{height:76px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff12}header .spacer{flex:1}.brand{font-size:21px;font-weight:800;letter-spacing:-.7px;display:flex;align-items:center;gap:10px}.logo{width:34px;height:34px}.pill{padding:10px 16px;border:1px solid #3d4a61;border-radius:9px;color:#cbd5e8}.pill:hover{background:#ffffff10}.primary{background:#327cf5;border-color:#5595ff;color:#fff;box-shadow:0 8px 26px #005cff28}.hero{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:70px;padding:92px 0 80px}.eyebrow{color:var(--green);font-size:13px;font-weight:700;margin-bottom:18px}.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.08;letter-spacing:-2.7px;margin:0 0 22px}.hero h1 span{color:#77adff}.hero p{color:var(--muted);font-size:18px;line-height:1.8;max-width:600px;margin:0 0 28px}.actions{display:flex;gap:12px;flex-wrap:wrap}.actions a{padding:13px 20px;border-radius:9px;font-weight:700}.privacy{display:flex;gap:10px;align-items:center;color:#b9c3d4;font-size:12px;margin-top:22px}.privacy b{color:var(--green)}.mock{background:#11151c;border:1px solid #33425a;border-radius:16px;padding:10px;box-shadow:0 22px 80px #0008;transform:rotate(1.5deg)}.mockbar{display:flex;gap:6px;padding:6px 8px}.dot{width:8px;height:8px;border-radius:50%;background:#56657d}.mockscreen{aspect-ratio:16/10;border-radius:9px;background:linear-gradient(135deg,#132f70,#3b42bb 45%,#20114f);padding:28px;position:relative;overflow:hidden}.mockscreen:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 22px,#ffffff12 23px 24px)}.code{position:relative;background:#131821d9;border:1px solid #5e78ad;border-radius:8px;padding:22px;color:#9fe0ff;font:14px/2.1 ui-monospace,monospace}.mask{display:inline-block;background:#e9485c;color:#fff;padding:0 5px;border-radius:3px}.section{padding:44px 0 86px}.section h2{text-align:center;font-size:32px;margin:0 0 12px;letter-spacing:-1px}.section>p{text-align:center;color:var(--muted);margin:0 auto 32px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:#12161d;border:1px solid var(--line);padding:24px;border-radius:13px}.icon{font-size:25px;margin-bottom:16px}.card h3{margin:0 0 9px;font-size:17px}.card p{color:var(--muted);line-height:1.7;margin:0;font-size:14px}.how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:step}.step{position:relative;padding:24px 24px 24px 55px;background:#11151b;border:1px solid var(--line);border-radius:13px}.step:before{counter-increment:step;content:counter(step);position:absolute;left:20px;top:22px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#245ebd;color:#fff;font-weight:700}.step h3{margin:0 0 8px}.step p{color:var(--muted);line-height:1.7;margin:0}.cta{text-align:center;border:1px solid #31528a;background:linear-gradient(135deg,#14284b,#10151f);border-radius:16px;padding:44px 20px;margin-bottom:72px}.cta h2{margin:0 0 12px}.cta p{color:var(--muted);margin:0 0 22px}footer{border-top:1px solid #ffffff12;padding:24px 0;color:#7f8a9d;font-size:12px;display:flex;justify-content:space-between;gap:16px}footer a{color:#aeb9cb}@media(max-width:800px){.hero{grid-template-columns:1fr;padding:60px 0}.mock{transform:none}.grid,.how{grid-template-columns:1fr}.hero h1{letter-spacing:-1.6px}footer{flex-direction:column}}
-  </style>
+  <link rel="stylesheet" href="studio.css">
 </head>
-<body>
-  <header class="wrap">
-    <a class="brand" href="./"><svg class="logo" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M13 3H7Q3 3 3 7v6m20-10h6q4 0 4 4v6M3 23v6q0 4 4 4h6m10 0h6q4 0 4-4v-6" stroke="#4b92ff" stroke-width="3.5" stroke-linecap="round"/><path d="M10 10h17l-11 12h10v5H9v-5l11-8H10Z" fill="#438bff"/></svg>RedactZoom</a>
-    <div class="spacer"></div><div id="siteLanguage"></div><a href="app.html" class="pill primary" data-i18n="home.open">فتح المحرر</a>
+<body class="studio-site">
+  <header class="wrap site-header">
+    <a class="wordmark" href="./"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M13 3H7Q3 3 3 7v6m20-10h6q4 0 4 4v6M3 23v6q0 4 4 4h6m10 0h6q4 0 4-4v-6" stroke="#aeb5bd" stroke-width="3.5" stroke-linecap="round"/><path d="M10 10h17l-11 12h10v5H9v-5l11-8H10Z" fill="#f1f3f5"/></svg>RedactZoom</a>
+    <div class="spacer"></div><div id="siteLanguage"></div><a href="app.html" class="button" data-i18n="home.open">فتح المحرر</a>
   </header>
   <main class="wrap">
     <section class="hero">
-      <div><div class="eyebrow" data-i18n="home.eyebrow">استوديو محلي لحجب المعلومات في الفيديو</div><h1><span data-i18n="home.hero" style="color:inherit">احمِ أسرارك داخل تسجيلات الشاشة</span> <span data-i18n="home.easy">بسهولة.</span></h1><p data-i18n="home.intro">RedactZoom يكتشف مفاتيح API والتوكنز والإيميلات وعناوين IP داخل الفيديو، ثم يحجبها قبل مشاركة التسجيل.</p><div class="actions"><a href="app.html" class="primary" data-i18n="home.start">ابدأ مجانًا</a><a href="#how" class="pill" data-i18n="home.how">طريقة الاستخدام</a></div><div class="privacy">● <b data-i18n="home.local">معالجة محلية</b> — <span data-i18n="home.upload">الفيديو لا يُرفع إلى خادم التطبيق.</span></div></div>
-      <div class="mock" aria-label="معاينة RedactZoom" data-i18n-aria-label="home.preview"><div class="mockbar"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><div class="mockscreen"><div class="code" dir="ltr">OPENAI_API_KEY=<span class="mask">████████████</span><br>SERVER_IP=<span class="mask">████████</span><br><span style="color:#65dca8" data-i18n="home.protected">✓ محمي محليًا</span></div></div></div>
+      <div>
+        <div class="eyebrow" data-i18n="home.eyebrow">محرر فيديو محلي</div>
+        <h1 data-i18n="home.hero">احجب المعلومات الحساسة قبل مشاركة التسجيل.</h1>
+        <p class="intro" data-i18n="home.intro">افتح تسجيل الشاشة، وابحث عن مفاتيح API والإيميلات وعناوين IP، ثم راجع مناطق الحجب وصدّر نسخة جديدة.</p>
+        <div class="hero-actions"><a href="app.html" class="button primary"><span data-i18n="home.open">فتح المحرر</span><span aria-hidden="true">↗</span></a><a href="#how" class="text-link" data-i18n="home.how">طريقة الاستخدام</a></div>
+        <p class="privacy-line" data-i18n="home.noAccount">مجاني. بدون حساب. الفيديو يظل على جهازك.</p>
+      </div>
+      <figure style="margin:0;min-width:0">
+        <div class="studio-preview" role="img" data-i18n-aria-label="home.preview" aria-label="معاينة توضيحية للمحرر مع مناطق حجب سوداء ومخطط زمني">
+          <div aria-hidden="true">
+            <div class="preview-top"><strong>RedactZoom</strong><span>screen-recording.webm</span></div>
+            <div class="preview-workspace">
+              <div class="preview-canvas"><div class="preview-document"><div class="document-title">project / .env</div><div class="document-lines">
+                <div><span class="line-number">1</span><span># development</span></div>
+                <div class="redaction-row"><span class="line-number">2</span><span>API_KEY=</span><span class="redaction-sample"></span></div>
+                <div><span class="line-number">3</span><span>PORT=3000</span></div>
+                <div class="redaction-row"><span class="line-number">4</span><span>SERVER_IP=</span><span class="redaction-sample"></span></div>
+                <div><span class="line-number">5</span><span>ENV=development</span></div>
+              </div></div></div>
+              <div class="preview-inspector"><strong data-i18n="Redactions">حجب</strong><div class="inspector-entry"><span>API_KEY</span>00:01.2</div><div class="inspector-entry"><span>SERVER_IP</span>00:03.8</div><div class="inspector-entry" data-i18n="Solid Black">أسود صلب</div></div>
+            </div>
+            <div class="preview-transport"><span>▶ &nbsp; <b>00:04.2</b> / 00:10.0</span><span>720p &nbsp; 30 FPS</span></div>
+            <div class="preview-timeline"><div class="preview-ruler"><span>00:00</span><span>00:05</span><span>00:10</span></div><div class="preview-track" data-track="V1"></div><div class="preview-track mask-track" data-track="R1"><span></span><span></span></div><div class="preview-playhead"></div></div>
+          </div>
+        </div>
+        <figcaption class="preview-caption"><span data-i18n="home.previewCaption">معاينة توضيحية · حجب أسود صلب</span><span>MP4 / WebM</span></figcaption>
+      </figure>
     </section>
-    <section class="section"><h2 data-i18n="home.tools">كل الأدوات في مكان واحد</h2><p data-i18n="home.toolsIntro">من الفحص إلى التصدير، بدون خطوات معقدة.</p><div class="grid"><article class="card"><div class="icon">🔍</div><h3 data-i18n="home.scan">فحص تلقائي مساعد</h3><p data-i18n="home.scanBody">OCR يقرأ عينات من الإطارات بثماني لغات ويبحث عن أنماط محددة. راجع النتائج؛ قد يفوت الفحص بعض المعلومات.</p></article><article class="card"><div class="icon">🛡️</div><h3 data-i18n="home.masks">خيارات الحجب</h3><p data-i18n="home.masksBody">اختر التمويه أو البكسلة أو ارسم الحجب بنفسك. استخدم الأسود الصلب للمعلومات الحساسة وراجع التصدير قبل مشاركته.</p></article><article class="card"><div class="icon">🎬</div><h3 data-i18n="home.export">تصدير نسخة جديدة</h3><p data-i18n="home.exportBody">أضف تكبيرًا وتعليقات وصدّر بدقة 720p، مع الصوت عندما يدعم المتصفح ذلك. احفظ تعديلاتك في ملف مشروع وأكمل لاحقًا.</p></article></div></section>
-    <section id="how" class="section"><h2 data-i18n="home.how">طريقة الاستخدام</h2><p data-i18n="home.steps">ثلاث خطوات بسيطة.</p><div class="how"><div class="step"><h3 data-i18n="home.step1">افتح الفيديو</h3><p data-i18n="home.step1Body">استخدم MP4 أو WebM، أو سجّل الشاشة مباشرة من المتصفح.</p></div><div class="step"><h3 data-i18n="home.step2">افحص وراجع</h3><p data-i18n="home.step2Body">شغّل فحص الأسرار، راجع النتائج، وعدّل مناطق الحجب أو أضف مناطق جديدة.</p></div><div class="step"><h3 data-i18n="home.step3">صدّر الفيديو</h3><p data-i18n="home.step3Body">اختر التأثير المناسب وصدّر الفيديو لتنزيل النسخة المحمية.</p></div></div></section>
-    <section class="cta"><h2 data-i18n="home.ready">جاهز لحماية أول تسجيل؟</h2><p data-i18n="home.noAccount">جرّب المحرر مباشرة بدون إنشاء حساب.</p><a href="app.html" class="actions primary" style="display:inline-flex" data-i18n="home.launch">فتح RedactZoom</a></section>
+    <section id="how" class="workflow">
+      <div class="section-heading"><h2 data-i18n="home.how">طريقة الاستخدام</h2><p data-i18n="home.steps">من التسجيل إلى نسخة جاهزة للمراجعة.</p></div>
+      <div class="workflow-steps">
+        <article class="workflow-step"><span class="step-index">01</span><h3 data-i18n="home.step1">افتح الفيديو</h3><p data-i18n="home.step1Body">استخدم MP4 أو WebM، أو سجّل الشاشة مباشرة من المتصفح.</p></article>
+        <article class="workflow-step"><span class="step-index">02</span><h3 data-i18n="home.step2">افحص وراجع</h3><p data-i18n="home.step2Body">اختر من ثماني لغات OCR. راجع النتائج وعدّل مناطق الحجب؛ قد يفوّت الفحص بعض المعلومات.</p></article>
+        <article class="workflow-step"><span class="step-index">03</span><h3 data-i18n="home.step3">صدّر الفيديو</h3><p data-i18n="home.step3Body">استخدم الأسود الصلب للمعلومات الحساسة. صدّر بدقة 720p وراجع النسخة قبل مشاركتها.</p></article>
+      </div>
+    </section>
+    <section class="privacy-note"><h2 data-i18n="home.local">معالجة محلية</h2><p data-i18n="home.privacyNote">تعمل قراءة النص والتحرير والتصدير داخل متصفحك. لا يُرسل الفيديو أو النص المقروء إلى خادم. احفظ ملف المشروع لاستكمال تعديلاتك لاحقًا.</p></section>
   </main>
-  <footer class="wrap"><span>© 2026 RedactZoom</span><span><a href="about.html" data-i18n="nav.about">عن الأداة</a> · <a href="privacy.html" data-i18n="nav.privacy">الخصوصية</a> · <a href="terms.html" data-i18n="nav.terms">شروط الاستخدام</a></span></footer>
+  <footer class="wrap site-footer"><span>© 2026 RedactZoom</span><nav class="footer-links"><a href="about.html" data-i18n="nav.about">عن الأداة</a><a href="privacy.html" data-i18n="nav.privacy">الخصوصية</a><a href="terms.html" data-i18n="nav.terms">شروط الاستخدام</a></nav></footer>
   <script type="module" src="site.js"></script>
 </body>
 </html>

@@ -41,6 +41,8 @@ Autosave keeps your edits in the browser. After reloading, select the same video
 
 ## Maintenance
 
+The Matte Studio Utility theme is bundled in `studio.css`: shared charcoal/amber tokens, public-page layouts, and editor presentation. Editor geometry lives in `editor.css`; `i18n.css` supplies dropdown positioning and responsive language controls. Keep canvas dimensions, timeline geometry, element IDs, and hidden-state rules intact when changing styles. System sans-serif and monospace fonts are used without font downloads. The landing-page editor illustration is HTML/CSS, not an interactive editor or a screenshot of user media.
+
 Interface translations are bundled in `locales/editor.js` and `locales/pages.js`. `i18n.js` handles language selection and text lookup; `site.js` translates marked public-page content. No external translation service is used. Keep all language columns and dynamic placeholders in sync when adding messages. Editor content entered by the user, including callouts and custom rules, is not translated when changing the interface language.
 
 `app.js` contains the distributed editor code. `tools/prepare-release.py` uses Python to download pinned library versions and prepare the initial build. After that build exists, edit `app.js` directly. `vendor/manifest.json` records dependency sources, file sizes, and checksums. License files are stored alongside the libraries; see `THIRD_PARTY.md`.
