@@ -8,6 +8,8 @@ From this folder, run `python -m http.server 8765 --bind 127.0.0.1`, then open `
 
 ## Usage
 
+Use the globe menu at the top of any page to choose the interface language: English, Arabic, Simplified Chinese, Spanish, French, German, Russian, or Turkish. The menu opens below the button and supports arrow keys, Home/End, Enter, and Escape. The choice is saved in `redactzoom-ui-language-v1` when local storage is available and follows you between pages. Arabic uses right-to-left layout. Interface language is independent of OCR language selection in Rules and is not part of project files.
+
 1. Open the editor and upload a browser-supported MP4 or WebM file, up to 750 MiB and 60 minutes. These limits do not guarantee performance on every device.
 2. In Rules, choose one or more OCR languages: English, Arabic, Simplified Chinese, Spanish, French, German, Russian, or Turkish. Select a scan interval; fewer languages generally scan faster. Language choices and default redaction style/intensity are saved locally when browser storage is available. Detecting specific text requires suitable rules; the default rules target API keys, tokens, email addresses, and IP addresses.
 3. Run Scan Secrets and review the redaction regions and their timing. Add manual redactions as needed.
@@ -38,6 +40,8 @@ Autosave keeps your edits in the browser. After reloading, select the same video
 - This release does not include accounts, payments, cloud storage, or tracking tools.
 
 ## Maintenance
+
+Interface translations are bundled in `locales/editor.js` and `locales/pages.js`. `i18n.js` handles language selection and text lookup; `site.js` translates marked public-page content. No external translation service is used. Keep all language columns and dynamic placeholders in sync when adding messages. Editor content entered by the user, including callouts and custom rules, is not translated when changing the interface language.
 
 `app.js` contains the distributed editor code. `tools/prepare-release.py` uses Python to download pinned library versions and prepare the initial build. After that build exists, edit `app.js` directly. `vendor/manifest.json` records dependency sources, file sizes, and checksums. License files are stored alongside the libraries; see `THIRD_PARTY.md`.
 
