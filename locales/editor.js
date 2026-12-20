@@ -74,6 +74,8 @@ Watermark||水印|Marca de agua|Filigrane|Wasserzeichen|Водяной знак|
 Spring speed||动画速度|Velocidad de animación|Vitesse d’animation|Animationsgeschwindigkeit|Скорость анимации|Animasyon hızı
 Redaction||遮挡|Ocultación|Masquage|Verdeckung|Скрытие|Gizleme
 Intensity||强度|Intensidad|Intensité|Intensität|Интенсивность|Yoğunluk
+Mask opacity|遮挡不透明度|Opacidad de ocultación|Opacité du masquage|Deckkraft der Abdeckung|Непрозрачность скрытия|Gizleme opaklığı
+Mask corner radius|遮挡圆角|Radio de esquina de ocultación|Rayon des angles du masquage|Eckenradius der Abdeckung|Радиус углов скрытия|Gizleme köşe yarıçapı
 No item selected||未选择元素|Ningún elemento seleccionado|Aucun élément sélectionné|Kein Element ausgewählt|Элемент не выбран|Öğe seçilmedi
 Select a span on the timeline or an overlay in the preview.||在时间轴或预览中选择一个元素。|Selecciona un elemento en la línea de tiempo o en la vista previa.|Sélectionnez un élément dans la chronologie ou dans l’aperçu.|Wähle ein Element in der Zeitleiste oder in der Vorschau.|Выберите элемент на шкале времени или в предпросмотре.|Zaman çizelgesinden veya önizlemeden bir öğe seçin.
 Start (s)||开始（秒）|Inicio (s)|Début (s)|Beginn (s)|Начало (с)|Başlangıç (sn)
