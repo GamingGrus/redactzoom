@@ -29,7 +29,7 @@ Redact||遮挡|Ocultar|Masquer|Verdecken|Скрыть|Gizle
 Callout||标注|Anotación|Annotation|Anmerkung|Выноска|Açıklama
 Auto Zoom||自动缩放|Zoom automático|Zoom automatique|Automatischer Zoom|Автоприближение|Otomatik yakınlaştırma
 Undo|تراجع|撤销|Deshacer|Annuler|Rückgängig|Отменить|Geri al
-Redo||重做|Rehacer|Rétablir|Wiederholen|Повторить|Yinele
+Redo|إعادة|重做|Rehacer|Rétablir|Wiederholen|Повторить|Yinele
 Toggle audio||切换声音|Activar o silenciar audio|Activer ou couper le son|Ton ein-/ausschalten|Включить или выключить звук|Sesi aç/kapat
 Beginning||开头|Inicio|Début|Anfang|Начало|Başlangıç
 Play / Pause|تشغيل / إيقاف|播放 / 暂停|Reproducir / Pausar|Lecture / Pause|Wiedergabe / Pause|Воспроизвести / Пауза|Oynat / Duraklat
