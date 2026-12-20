@@ -41,9 +41,9 @@ Redactions|حجب|遮挡区域|Áreas ocultas|Zones masquées|Verdeckungen|Ск�
 Callouts||标注|Anotaciones|Annotations|Anmerkungen|Выноски|Açıklamalar
 Drag a rectangle over the video||在视频上拖出一个矩形|Dibuja un rectángulo sobre el vídeo|Tracez un rectangle sur la vidéo|Ziehe ein Rechteck über das Video|Нарисуйте прямоугольник на видео|Videonun üzerinde bir dikdörtgen çizin
 Click the preview to place it||点击预览以放置|Haz clic en la vista previa para colocarlo|Cliquez sur l’aperçu pour le placer|Zum Platzieren auf die Vorschau klicken|Нажмите на предпросмотр, чтобы разместить|Yerleştirmek için önizlemeye tıklayın
-Heavy Blur||强模糊|Desenfoque intenso|Flou prononcé|Starke Unschärfe|Сильное размытие|Yoğun bulanıklık
-Pixelate||像素化|Pixelar|Pixelliser|Verpixeln|Пикселизация|Pikselleştir
-Solid Black|أسود صلب|纯黑遮挡|Negro sólido|Noir opaque|Schwarz abdecken|Сплошной чёрный|Düz siyah
+Blur|تمويه|模糊|Desenfoque|Flou|Unschärfe|Размытие|Bulanıklaştırma
+Pixelate|بكسلة|像素化|Pixelar|Pixelliser|Verpixeln|Пикселизация|Pikselleştir
+Solid Box|مربع مصمت|纯色方框|Cuadro sólido|Rectangle uni|Einfarbiger Kasten|Сплошной прямоугольник|Düz renkli kutu
 Secrets||敏感信息|Datos sensibles|Données sensibles|Vertrauliche Daten|Конфиденциальные данные|Hassas veriler
 Rules||规则|Reglas|Règles|Regeln|Правила|Kurallar
 Style||样式|Estilo|Style|Stil|Стиль|Stil

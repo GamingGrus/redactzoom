@@ -15,6 +15,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Support 4K export.
 - Add installable PWA support with offline use.
 
+## [0.1.1] - 2026-12-20
+
+### Added
+
+- Added Pixelate and Solid Box redaction styles alongside Blur, available in the preview and exported video.
+- Added localized redaction style names for all seven interface languages.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
