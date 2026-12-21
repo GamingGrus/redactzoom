@@ -42,6 +42,11 @@ body[data-editor] .tools button.active{background:#2d2518;border-color:#65502c;c
 body[data-editor] .tools .auto svg{color:var(--muted)}
 .studio-shortcuts{display:flex;gap:12px;align-items:center;font-size:10px;color:var(--muted);white-space:nowrap}
 .studio-shortcuts span{display:flex;gap:5px;align-items:center}
+.shortcut-help{width:25px;height:25px;padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);font:600 12px var(--mono);cursor:pointer}
+.shortcut-help:hover,.shortcut-help:focus-visible{border-color:var(--accent);color:var(--accent)}
+body[data-editor] .shortcut-list{display:grid;gap:9px;margin:16px 0 20px}
+body[data-editor] .shortcut-row{display:grid;grid-template-columns:minmax(112px,auto) 1fr;align-items:center;gap:18px;font-size:13px}
+body[data-editor] .shortcut-row kbd{justify-self:start;direction:ltr;white-space:nowrap}
 body[data-editor] aside{background:var(--panel);border-color:var(--line)}
 body[data-editor] .tabs{padding-inline:8px;background:#101214;border-color:var(--line)}
 body[data-editor] .tabs button.active{color:var(--accent);border-bottom-color:var(--accent)}
