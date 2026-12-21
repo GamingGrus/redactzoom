@@ -15,6 +15,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Support 4K export.
 - Add installable PWA support with offline use.
 
+## [0.2.0] - 2026-12-21
+
+### Added
+
+- Grouped frame style and redaction controls, with live values beside adjustable sliders.
+- Smart Presets for emails, phone numbers, API keys, and tokens detected by OCR.
+
+### Improved
+
+- Kept the export progress, percentage, and time estimate aligned in narrow and RTL layouts.
+
 ## [0.1.7] - 2026-12-21
 
 ### Added

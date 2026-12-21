@@ -39,6 +39,11 @@ p{font-size:12px;line-height:1.6}
 .count{padding:2px 7px;border:1px solid}
 .source{gap:6px;margin:8px 0 17px;font-size:11px}
 .source svg{width:14px;height:14px}
+.preset-heading{font-size:11px;font-weight:600;margin:0 0 7px;color:var(--muted)}
+.preset-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.preset-chips button{height:28px;padding:0 9px;border:1px solid var(--line);border-radius:16px;font-size:11px;color:var(--muted)}
+.preset-chips button:hover{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.preset-chips .preset-all{color:var(--text);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .switch{appearance:none;position:relative;width:30px;height:17px;cursor:pointer;flex:none;margin:0}
 .switch:before{content:'';position:absolute;background:#f1f3f5;width:13px;height:13px;top:2px;left:2px;transition:transform .15s}
 .switch:checked:before{transform:translateX(13px)}
@@ -54,7 +59,13 @@ label{font-size:12px}
 .card input:checked:after{content:'';display:block;margin:2px 0 0 5px;width:5px;height:9px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .card .spacer{overflow:hidden}
 .field{margin:16px 0;gap:9px;justify-content:space-between}
-.field input:not([type=checkbox]),.field select{width:52%}
+.field input:not([type=checkbox],[type=range]),.field select{width:52%}
+.range-control{display:flex;align-items:center;gap:9px;width:58%;min-width:0}
+.range-control input[type=range]{flex:1;width:100%}
+.range-control output{min-width:3.5ch;text-align:end;font:11px var(--mono);font-variant-numeric:tabular-nums;color:var(--text)}
+.control-group{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.control-group h3{margin:0 0 8px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.02em}
+.control-group .field:first-of-type{margin-top:10px}
 input[type=range]{height:4px;cursor:pointer;min-width:0}
 input[type=text],input[type=number],textarea,select{padding:7px 9px;min-width:0}
 textarea{resize:vertical;width:100%}
@@ -105,10 +116,10 @@ progress{width:100%;accent-color:var(--accent)}
 .expanded .toolarea{display:none}
 .outline{outline:none}
 .job-progress{margin:18px 0}
-.job-progress .spread{align-items:flex-start;margin-bottom:10px;white-space:normal}
+.job-progress .spread{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;margin-bottom:10px;gap:8px 12px;white-space:normal}
 .job-progress p{margin:0;overflow-wrap:anywhere}
-.job-metrics{display:flex;align-items:center;justify-content:flex-end;gap:4px 10px;flex-wrap:wrap;flex:0 0 auto;max-width:55%}
-.job-eta{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.job-metrics{display:flex;align-items:center;justify-content:flex-end;gap:4px 10px;flex-wrap:wrap;min-width:0;max-width:60%;direction:ltr}
+.job-eta{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .job-percent{direction:ltr;white-space:nowrap}
 .job-progress progress{display:block;border:0;overflow:hidden}
 .ocr-languages{min-width:0;margin:16px 0;padding:12px;border:1px solid}
@@ -123,3 +134,4 @@ progress{width:100%;accent-color:var(--accent)}
 @media(max-width:1050px){header button span.hide,.privacy span{display:none}.privacy{max-width:90px;white-space:normal}.right input{width:56px}}
 @media(max-width:900px){header{height:auto;flex-wrap:wrap;justify-content:center}header .spacer{display:none}main{grid-template-columns:minmax(0,1fr) 275px}.tabs svg,.tools span,.hide2{display:none}.left .sep,.right{display:none}.transport .left button span{display:none}.labels{width:110px}.tracklabel{padding:0 7px;gap:5px}.center{left:58%}.tools .auto span{display:inline}}
 @media(max-width:720px){body{height:auto;min-height:100dvh}header button{height:31px;font-size:11px}main{display:contents}#stage{order:1}aside{order:3;min-height:350px}footer{order:2}.left{display:flex;position:static}.left #sound{display:none}.center{position:static;transform:none;gap:3px}.tabs svg{display:inline}.labels{width:95px}.tracklabel{font-size:10px}.transport .time{font-size:10px}.tracklabel svg{width:13px}.tabs{justify-content:space-around}.privacy{max-width:120px}.file{max-width:42%}}
+@media(max-width:720px){.control-group{margin-top:15px;padding-top:12px}.range-control{width:60%}.job-progress .spread{grid-template-columns:minmax(0,1fr);gap:6px}.job-metrics{justify-content:flex-start;max-width:100%}}

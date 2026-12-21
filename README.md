@@ -8,7 +8,7 @@
 
 RedactZoom is a free browser editor for hiding sensitive information in screen recordings. OCR, editing, and export run locally in your browser, so there is no account or media upload step.
 
-**Current version: v0.1.7.** Video media, OCR results, edits, and exports stay in the browser and are not uploaded to an application server.
+**Current version: v0.2.0.** Video media, OCR results, edits, and exports stay in the browser and are not uploaded to an application server.
 
 ## Why RedactZoom?
 
@@ -22,6 +22,8 @@ Screen recordings often expose emails, phone numbers, API keys, tokens, and othe
 - Compare the Before and After preview before exporting
 - Record the screen in the browser and export MP4 or WebM up to 1080p at 60 fps
 - See export progress and an approximate time remaining estimate
+- Adjust frame style and redaction settings in grouped controls with live slider values
+- Apply Smart Presets to OCR results to redact emails, phone numbers, API keys, and tokens
 - Save editing and export preferences in browser storage; autosave edits or save and reopen project JSON files
 - Use the interface in eight languages: English, Arabic, Chinese, Spanish, French, German, Russian, and Turkish
 - Process video, OCR, editing, and export locally without uploading media to an application server
