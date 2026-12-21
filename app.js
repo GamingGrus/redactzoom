@@ -296,7 +296,7 @@ function loadDemo(){if(busy||rec)return;projectImportVersion++;pendingProject=nu
 function dialog(html){$('modal').removeAttribute('aria-labelledby');$('modal').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
 function syncJobControls(){for(const id of ['scan','start','export','encode'])if($(id))$(id).disabled=busy||!!rec}
 function startJob(type,title){
-  projectImportVersion++;pause();busy=true;let j=job={type,stop:false,at:t,controller:new AbortController()};
+  projectImportVersion++;pause();busy=true;let j=job={type,stop:false,at:t,startedAt:performance.now(),controller:new AbortController()};
  dialog($('jobTemplate').innerHTML);$('modal').setAttribute('aria-labelledby','jobTitle');$('jobTitle').textContent=title;
  $('cancel').textContent=L('Cancel','إلغاء');$('cancel').onclick=cancelJob;
  progress(j,null,L('Preparing…','جارٍ التحضير…'));syncJobControls();return j;
@@ -306,6 +306,7 @@ function progress(j,v,msg){
  check(j);if(j.target)msg+=' · '+exportSpecs(j.target);const bar=$('progress'),percent=Number.isFinite(v)?Math.round(clamp(v,0,1)*100):null;
  if(percent===null)bar.removeAttribute('value');else bar.value=percent;
  $('progressPercent').textContent=percent===null?'—':percent+'%';
+ if(j.type==='export'){const eta=$('progressEta'),elapsed=(performance.now()-j.startedAt)/1000,remaining=v>0&&v<1?Math.ceil(elapsed*(1-v)/v):0;eta.hidden=!(remaining>0&&Number.isFinite(remaining)&&percent<100);if(!eta.hidden&&j.lastEta!==remaining){j.lastEta=remaining;const time=[Math.floor(remaining/60),remaining%60].map(n=>String(n).padStart(2,'0')).join(':');eta.textContent=L('About {time} remaining').replace('{time}',time)}}
  bar.setAttribute('aria-valuetext',msg+(percent===null?'':' · '+percent+'%'));
  if($('status').textContent!==msg)$('status').textContent=msg;
 }
@@ -495,7 +496,7 @@ function exportDialog(){
  }
  update();$('close').onclick=()=>$('modal').close();$('encode').onclick=()=>encode($('solid').checked);
 }
- function renderExport(j,out,n){check(j);if(!j.solid){render(out,n,false,j.frame);return}let old=items;items=old.map(o=>o.kind==='s'?{...o,effect:'black'}:o);try{render(out,n,false,j.frame)}finally{items=old}}
+ function renderExport(j,out,n){check(j);if(!j.solid){render(out,n,false,j.frame);return}let old=items;items=old.map(o=>o.kind==='s'?{...o,effect:'black',opacity:100,maskRadius:0}:o);try{render(out,n,false,j.frame)}finally{items=old}}
  async function exportFrame(j,out,n){check(j);if(!demo)await frameAt(video,n,j.controller.signal);check(j);renderExport(j,out,n)}
  
 async function encodeOfflineAudio(j,out,candidate,bunny){

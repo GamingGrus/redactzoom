@@ -74,8 +74,8 @@ Watermark||水印|Marca de agua|Filigrane|Wasserzeichen|Водяной знак|
 Spring speed||动画速度|Velocidad de animación|Vitesse d’animation|Animationsgeschwindigkeit|Скорость анимации|Animasyon hızı
 Redaction||遮挡|Ocultación|Masquage|Verdeckung|Скрытие|Gizleme
 Intensity||强度|Intensidad|Intensité|Intensität|Интенсивность|Yoğunluk
-Mask opacity|遮挡不透明度|Opacidad de ocultación|Opacité du masquage|Deckkraft der Abdeckung|Непрозрачность скрытия|Gizleme opaklığı
-Mask corner radius|遮挡圆角|Radio de esquina de ocultación|Rayon des angles du masquage|Eckenradius der Abdeckung|Радиус углов скрытия|Gizleme köşe yarıçapı
+Mask opacity|عتامة الإخفاء|遮挡不透明度|Opacidad de ocultación|Opacité du masquage|Deckkraft der Abdeckung|Непрозрачность скрытия|Gizleme opaklığı
+Mask corner radius|استدارة حواف الإخفاء|遮挡圆角|Radio de esquina de ocultación|Rayon des angles du masquage|Eckenradius der Abdeckung|Радиус углов скрытия|Gizleme köşe yarıçapı
 No item selected||未选择元素|Ningún elemento seleccionado|Aucun élément sélectionné|Kein Element ausgewählt|Элемент не выбран|Öğe seçilmedi
 Select a span on the timeline or an overlay in the preview.||在时间轴或预览中选择一个元素。|Selecciona un elemento en la línea de tiempo o en la vista previa.|Sélectionnez un élément dans la chronologie ou dans l’aperçu.|Wähle ein Element in der Zeitleiste oder in der Vorschau.|Выберите элемент на шкале времени или в предпросмотре.|Zaman çizelgesinden veya önizlemeden bir öğe seçin.
 Start (s)||开始（秒）|Inicio (s)|Début (s)|Beginn (s)|Начало (с)|Başlangıç (sn)
@@ -94,6 +94,7 @@ Manual Redaction||手动遮挡|Ocultación manual|Masquage manuel|Manuelle Verde
 Check your regex rules.||请检查正则表达式规则。|Revisa tus expresiones regulares.|Vérifiez vos expressions régulières.|Prüfe deine regulären Ausdrücke.|Проверьте регулярные выражения.|Düzenli ifade kurallarınızı kontrol edin.
 Cancel||取消|Cancelar|Annuler|Abbrechen|Отмена|İptal
 Preparing…||正在准备…|Preparando…|Préparation…|Wird vorbereitet…|Подготовка…|Hazırlanıyor…
+About {time} remaining|المتبقي نحو {time}|预计还剩 {time}|Quedan unos {time}|Environ {time} restantes|Noch etwa {time}|Осталось около {time}|Yaklaşık {time} kaldı
 Cancelling…||正在取消…|Cancelando…|Annulation…|Wird abgebrochen…|Отмена…|İptal ediliyor…
 This file is larger than 750 MB. Choose a smaller video.||此文件大于 750 MB。请选择较小的视频。|Este archivo supera los 750 MB. Elige un vídeo más pequeño.|Ce fichier dépasse 750 Mo. Choisissez une vidéo plus petite.|Diese Datei ist größer als 750 MB. Wähle ein kleineres Video.|Файл больше 750 МБ. Выберите видео меньшего размера.|Bu dosya 750 MB’tan büyük. Daha küçük bir video seçin.
 Loading video locally||正在本地加载视频|Abriendo vídeo localmente|Chargement local de la vidéo|Video wird lokal geladen|Локальная загрузка видео|Video yerel olarak açılıyor

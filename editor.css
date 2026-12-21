@@ -107,6 +107,8 @@ progress{width:100%;accent-color:var(--accent)}
 .job-progress{margin:18px 0}
 .job-progress .spread{align-items:flex-start;margin-bottom:10px;white-space:normal}
 .job-progress p{margin:0;overflow-wrap:anywhere}
+.job-metrics{display:flex;align-items:center;justify-content:flex-end;gap:4px 10px;flex-wrap:wrap;flex:0 0 auto;max-width:55%}
+.job-eta{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .job-percent{direction:ltr;white-space:nowrap}
 .job-progress progress{display:block;border:0;overflow:hidden}
 .ocr-languages{min-width:0;margin:16px 0;padding:12px;border:1px solid}
