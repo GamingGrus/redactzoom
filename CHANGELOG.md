@@ -10,10 +10,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Planned
 
-- Add a custom blocklist for user-defined sensitive terms.
-- Add finer timeline and keyframe controls for redaction timing.
-- Support 4K export.
 - Add installable PWA support with offline use.
+
+## [0.3.0] - 2026-12-28
+
+### Added
+
+- Local custom OCR blocklist and allowlist terms, bounded custom regex patterns, and per-result exclusion.
+- Interpolated redaction keyframes, configurable 0–24 px safety padding, and up to three lead/trail frames.
+- Solid-box secure defaults for Smart Presets and an export notice that redactions are burned in.
+- Exact WebCodecs export-configuration checks, device-gated 4K, local trim in/out, and audio mute.
+- Project v1-to-v2 migration and regression/build checks without runtime dependencies.
+
+### Improved
+
+- Persisted new OCR rules and redaction safety settings in browser preferences and project autosaves.
 
 ## [0.2.0] - 2026-12-21
 

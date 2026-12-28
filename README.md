@@ -8,7 +8,7 @@
 
 RedactZoom is a free browser editor for hiding sensitive information in screen recordings. OCR, editing, and export run locally in your browser, so there is no account or media upload step.
 
-**Current version: v0.2.0.** Video media, OCR results, edits, and exports stay in the browser and are not uploaded to an application server.
+**Current version: v0.3.0.** Video media, OCR results, edits, and exports stay in the browser and are not uploaded to an application server.
 
 ## Why RedactZoom?
 
@@ -16,17 +16,20 @@ Screen recordings often expose emails, phone numbers, API keys, tokens, and othe
 
 ## Features
 
-- Scan for secrets with bundled Tesseract.js OCR in eight languages, including Arabic and Chinese
-- Add detected or manual redaction regions, adjust them on the preview or timeline, or clear all regions with confirmation
+- Scan for secrets with bundled Tesseract.js OCR in eight languages, including Arabic and Chinese; extend OCR matching with local blocklist, allowlist, and guarded custom regex patterns
+- Add detected or manual redaction regions, animate masks with timeline keyframes, tune 0–24 px safety padding and 0–3 frame lead/trail, or clear all regions with confirmation
 - Use **Blur**, **Pixelate**, or **Solid Box**; adjust effect intensity, mask opacity, and corner radius
 - Compare the Before and After preview before exporting
-- Record the screen in the browser and export MP4 or WebM up to 1080p at 60 fps
+- Record the screen in the browser and export MP4 or WebM up to 4K at 60 fps when this browser reports a supported encoder configuration
+- Trim export in/out points or mute audio; redaction effects are burned permanently into the exported video
 - See export progress and an approximate time remaining estimate
 - Adjust frame style and redaction settings in grouped controls with live slider values
 - Apply Smart Presets to OCR results to redact emails, phone numbers, API keys, and tokens
 - Save editing and export preferences in browser storage; autosave edits or save and reopen project JSON files
 - Use the interface in eight languages: English, Arabic, Chinese, Spanish, French, German, Russian, and Turkish
 - Process video, OCR, editing, and export locally without uploading media to an application server
+
+Run the local checks with `npm test` and `npm run build` (Node.js 18 or newer; no package install is required).
 
 ## Keyboard Shortcuts
 

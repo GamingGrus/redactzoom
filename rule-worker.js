@@ -5,9 +5,12 @@
 self.onmessage=({data})=>{
  try{
   const {rules,texts}=data;
-  if(!Array.isArray(rules)||rules.length>100||!Array.isArray(texts)||texts.length>10000)throw Error('Too many rules or lines');
+  if(!Array.isArray(rules)||rules.length>330||!Array.isArray(texts)||texts.length>10000)throw Error('Too many rules or lines');
   if(texts.some(text=>typeof text!=='string')||texts.reduce((n,text)=>n+text.length,0)>1000000)throw Error('Too much text');
-  const expressions=rules.map(source=>{if(typeof source!=='string'||source.length>500)throw Error('Invalid rule');return new RegExp(source,'g')});
+  const expressions=rules.map(({source,flags})=>{
+   if(typeof source!=='string'||source.length>500||!['g','gi','giu'].includes(flags))throw Error('Invalid rule');
+   return new RegExp(source,flags);
+  });
   let count=0;
   const matches=texts.map(text=>{
    const found=[];

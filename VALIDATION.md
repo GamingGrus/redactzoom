@@ -1,7 +1,17 @@
 # Validation
 
-Date: 2026-12-20
+Date: 2026-12-28 (v0.3.0 update; earlier validation entries retain their original run details)
 Browser: Chrome / Chromium 159.0.8154.59 (headless, Windows).
+
+## v0.3.0 verification
+
+- `npm.cmd test`: all 7 redaction-core regression tests passed.
+- `npm.cmd run build`: JavaScript syntax and entry-point checks passed; all 252 translation rows contain eight language columns.
+- Headless Chrome smoke-tested all eight interface languages, custom blocklist and allowlist behavior, invalid-regex rejection, per-result exclusions and project autosave, and keyframe creation. No uncaught browser errors occurred.
+- Exported and re-opened local fixtures with Mediabunny: a trimmed silent 1280 × 720 export had a 0.5 s duration and no audio track; an audio-preserving trimmed WebM retained its audio track and approximately 0.5 s duration.
+- The encoder configuration check reported 4K support on this device. A local 4K smoke export was decoded as 3840 × 2160, with trim applied and no audio track when mute was selected.
+- A generated local video containing an email address was scanned by bundled English Tesseract; the OCR result was detected, excluded, and stayed excluded on rescan. Its recognized text was absent from the saved project JSON.
+- The audio-preserving WebCodecs transcode uses VP8, whose single codec string matches the checked configuration. If VP8 is unavailable, the editor uses its visible real-time audio fallback when supported.
 
 Tests used a local HTTP server with the production Content-Security-Policy. Generated fixtures contained known email/IP text, Arabic text, and a non-silent tone. No user videos were included in this archive.
 

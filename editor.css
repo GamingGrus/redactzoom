@@ -44,6 +44,14 @@ p{font-size:12px;line-height:1.6}
 .preset-chips button{height:28px;padding:0 9px;border:1px solid var(--line);border-radius:16px;font-size:11px;color:var(--muted)}
 .preset-chips button:hover{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .preset-chips .preset-all{color:var(--text);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.blocklist-field{display:block;margin:10px 0;color:var(--muted);font-size:11px;line-height:1.5}
+.blocklist-field textarea{display:block;margin-top:5px;min-height:48px;width:100%;resize:vertical;white-space:pre-wrap}
+.security-note{border-inline-start:3px solid #e4a62b;padding:8px 10px;background:#e4a62b12;color:var(--text);overflow-wrap:anywhere}
+.exclude-button{height:27px;padding:0 7px;border:1px solid var(--line);font-size:10px;color:var(--muted)}
+.trim-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:1px solid var(--line);padding:10px;min-width:0}
+.trim-settings label{display:grid;gap:5px;min-width:0}
+.trim-settings input{width:100%;min-width:0}
+.keyframe-dot{position:absolute;z-index:3;top:50%;width:9px;height:9px;background:#ffe17b;border:1px solid #17191d;transform:translate(-50%,-50%) rotate(45deg);cursor:pointer}
 .switch{appearance:none;position:relative;width:30px;height:17px;cursor:pointer;flex:none;margin:0}
 .switch:before{content:'';position:absolute;background:#f1f3f5;width:13px;height:13px;top:2px;left:2px;transition:transform .15s}
 .switch:checked:before{transform:translateX(13px)}
@@ -108,7 +116,9 @@ footer{border-top:1px solid;flex:none;direction:ltr}
 #head:after{content:'';position:absolute;width:13px;height:15px;left:-5.5px;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%);border-radius:1px}
 #toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);border:1px solid;padding:14px 20px;max-width:90vw;line-height:1.6;z-index:20}
 dialog{color:var(--text);margin:auto;border:1px solid;width:min(425px,92vw);padding:23px}
-dialog p{margin:14px 0}
+ dialog p{margin:14px 0}
+ dialog fieldset{margin:14px 0}
+ dialog .export-note{font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 progress{width:100%;accent-color:var(--accent)}
 [hidden]{display:none!important}
 .drag:after{content:attr(data-drop);position:fixed;inset:12px;border:2px dashed;display:grid;place-content:center;font-size:22px;z-index:10;pointer-events:none}
@@ -135,3 +145,4 @@ progress{width:100%;accent-color:var(--accent)}
 @media(max-width:900px){header{height:auto;flex-wrap:wrap;justify-content:center}header .spacer{display:none}main{grid-template-columns:minmax(0,1fr) 275px}.tabs svg,.tools span,.hide2{display:none}.left .sep,.right{display:none}.transport .left button span{display:none}.labels{width:110px}.tracklabel{padding:0 7px;gap:5px}.center{left:58%}.tools .auto span{display:inline}}
 @media(max-width:720px){body{height:auto;min-height:100dvh}header button{height:31px;font-size:11px}main{display:contents}#stage{order:1}aside{order:3;min-height:350px}footer{order:2}.left{display:flex;position:static}.left #sound{display:none}.center{position:static;transform:none;gap:3px}.tabs svg{display:inline}.labels{width:95px}.tracklabel{font-size:10px}.transport .time{font-size:10px}.tracklabel svg{width:13px}.tabs{justify-content:space-around}.privacy{max-width:120px}.file{max-width:42%}}
 @media(max-width:720px){.control-group{margin-top:15px;padding-top:12px}.range-control{width:60%}.job-progress .spread{grid-template-columns:minmax(0,1fr);gap:6px}.job-metrics{justify-content:flex-start;max-width:100%}}
+@media(max-width:460px){.trim-settings{grid-template-columns:minmax(0,1fr)}.card{gap:5px;padding-inline:4px}.exclude-button{padding:0 5px}.blocklist-field textarea{font-size:12px}}
